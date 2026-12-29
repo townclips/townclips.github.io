@@ -1,6 +1,6 @@
 // The page. The AI is called from here with the visitor's own key; the key never goes to our server.
-import Anthropic from "/static/vendor/anthropic.js?v=5b8f824b8c";
-import * as other from "/static/other_ai.js?v=5b8f824b8c";
+import Anthropic from "/static/vendor/anthropic.js?v=36a67d2e8a";
+import * as other from "/static/other_ai.js?v=36a67d2e8a";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -363,26 +363,47 @@ $("with-friend").onchange = () => { $("friend").hidden = !withFriend(); };
 
 // ---------------------------------------------------------------- 1. the idea -> a script
 
-async function writeScript(ev) {
-  ev.preventDefault();
+// Left alone, an AI invents the same story every time: these three, picked by chance, push it somewhere new.
+const SPARK = {
+  what: ["something people do with their face", "a word or phrase people say", "something people do with their hands", "a way of walking or moving", "eating or drinking something",
+    "using a phone or a camera", "a school habit", "something polite people do", "being late or early", "a color people wear", "a sound people make", "something people do when they are scared", "a game kids play"],
+  then: ["people sink into the ground", "people fly off into the sky", "people vanish", "people turn into an animal", "the whole town chases them", "people shoot up out of the ground", "people are thrown far away"],
+  where: ["school hallway", "cafeteria", "house driveway", "bedroom", "dining room", "park", "playground", "doctor's office", "North Pole", "a maze"],
+};
+const told = []; // first sentences of the stories invented in this tab
+let last = null; // "mine": from the visitor's rule, "new": invented
+
+function invention() {
+  const any = (list) => list[Math.floor(Math.random() * list.length)];
+  return `There is no idea: invent the whole story yourself, starting with the rule. Make the rule about ${any(SPARK.what)}, its consequence something like "${any(SPARK.then)}", and set an important scene in: ${any(SPARK.where)}. If those three don't fit together, change one. Pick a rule that surprises.`
+    + (told.length ? `\nAlready told, so make a very different one:\n${told.map((t) => "- " + t).join("\n")}` : "");
+}
+
+async function writeScript(kind) {
   say("error", "");
   const ai = currentAi();
   if (!ai) return openKey("Para escribir la historia necesitas tu clave de IA.");
   if (!await settle()) return;
+  const before = $("script-form").hidden ? null : [$("title").value, $("script").value];
+  last = kind;
+  $("another").hidden = false;
   const mine = ++run, secs = seconds(), words = Math.round(secs * WORDS_PER_SECOND);
   show("script-form");
   $("script").value = ""; $("title").value = "";
-  busy(true, "La IA está escribiendo…");
+  busy(true, kind === "new" ? "La IA está inventando tu historia…" : "La IA está escribiendo…");
   try {
     const { text } = await ask(ai, config.prompts.script, [{
       role: "user",
-      content: `Idea: ${$("idea").value.trim()}\n\n${castText()}\nLength: about ${words} words (${secs} seconds when read aloud).`,
+      content: `${kind === "new" ? invention() : "Idea: " + $("idea").value.trim()}\n\n${castText()}\nLength: about ${words} words (${secs} seconds when read aloud).`,
     }], "medium", (all) => { if (mine === run) fillScript(all); });
     if (mine !== run) return;
     fillScript(text);
+    if (kind === "new") told.push($("script").value.split(/[.!?]/)[0].slice(0, 150));
+    if (told.length > 8) told.shift();
   } catch (e) {
     if (mine !== run) return;
-    show("idea-form");
+    if (before) [$("title").value, $("script").value] = before; // the story they had is not lost
+    else show("idea-form");
     if (badKey(e)) openKey(explain(e));
     else say("error", explain(e));
   } finally {
@@ -542,10 +563,12 @@ function trouble(e, mine, view) {
 
 // ---------------------------------------------------------------- buttons
 
-$("idea-form").onsubmit = writeScript;
+$("idea-form").onsubmit = (ev) => { ev.preventDefault(); writeScript("mine"); };
+$("invent").onclick = () => writeScript("new");
+$("another").onclick = () => writeScript(last);
 $("script-form").onsubmit = makeVideo;
 $("script").oninput = count;
-$("own-script").onclick = async () => { say("error", ""); if (!await settle()) return; show("script-form"); count(); $("script").focus(); };
+$("own-script").onclick = async () => { say("error", ""); if (!await settle()) return; $("another").hidden = true; show("script-form"); count(); $("script").focus(); };
 $("back").onclick = () => { run++; abort?.abort(); busy(false); say("error", ""); show("idea-form"); };
 $("cancel").onclick = async () => {
   run++;
@@ -578,7 +601,7 @@ async function findServer() {
 
 async function begin() {
   try {
-    providers = await (await fetch("/static/providers.json?v=5b8f824b8c")).json();
+    providers = await (await fetch("/static/providers.json?v=36a67d2e8a")).json();
     $("provider").replaceChildren(...providers.map((p) => new Option(p.name, p.id)));
     showKeyState();
     await findServer();

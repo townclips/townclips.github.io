@@ -8,8 +8,8 @@
 <meta name="description" content="Escribe una regla loca y crea un video vertical con personajes de bloques. Usas tu propia clave de IA.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/webp" href="/static/cast/red.webp">
-<link rel="stylesheet" href="/static/style.css?v=5b8f824b8c">
-<script type="module" src="/static/app.js?v=5b8f824b8c"></script>
+<link rel="stylesheet" href="/static/style.css?v=36a67d2e8a">
+<script type="module" src="/static/app.js?v=36a67d2e8a"></script>
 </head>
 <body class="make">
 <header class="top">
@@ -41,7 +41,8 @@
     <form id="idea-form" class="view">
       <h1>Crea tu video</h1>
       <label for="idea">¿Cuál es la regla de tu pueblo?</label>
-      <textarea id="idea" rows="3" maxlength="600" required placeholder="Ejemplo: si pisas una raya del piso, te hundes para siempre"></textarea>
+      <p class="hint" id="idea-help">Escríbela tú, o deja que la IA invente toda la historia con el botón del final.</p>
+      <textarea id="idea" rows="3" aria-describedby="idea-help" maxlength="600" required placeholder="Ejemplo: si pisas una raya del piso, te hundes para siempre"></textarea>
 
       <fieldset class="who" id="hero">
         <legend>Protagonista: tú</legend>
@@ -81,7 +82,8 @@
       <select id="voice"></select>
 
       <div class="actions">
-        <button type="submit" class="btn big">Escribir la historia</button>
+        <button type="submit" class="btn big">Escribir con mi regla</button>
+        <button type="button" class="btn quiet big" id="invent">Que la IA la invente</button>
         <button type="button" class="link" id="own-script">Ya tengo mi guion</button>
       </div>
     </form>
@@ -101,6 +103,7 @@
       </fieldset>
       <div class="actions">
         <button type="submit" class="btn big">Crear el video</button>
+        <button type="button" class="btn quiet big" id="another" hidden>Escribir otra</button>
         <button type="button" class="link" id="back">Cambiar la idea</button>
       </div>
     </form>

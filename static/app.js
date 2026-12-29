@@ -1,5 +1,6 @@
-// The page. Claude is called from here with the visitor's own key; the key never goes to our server.
+// The page. The AI is called from here with the visitor's own key; the key never goes to our server.
 import Anthropic from "/static/vendor/anthropic.js";
+import * as other from "/static/other_ai.js";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -22,19 +23,31 @@ class Tell extends Error {} // the message is for the visitor
 
 // ---------------------------------------------------------------- key (this tab only)
 
+let providers = [];
+const CLAUDE_MODELS = [["claude-opus-5-6", "Opus 5.6, mejores historias"], ["claude-sonnet-5-6", "Sonnet 5.6, cuesta la mitad"]];
+
 const store = {
-  get key() { return sessionStorage.getItem("claude-key") || ""; },
-  set key(v) { v ? sessionStorage.setItem("claude-key", v) : sessionStorage.removeItem("claude-key"); },
-  get model() { return localStorage.getItem("model") in PRICE ? localStorage.getItem("model") : "claude-opus-5-6"; },
-  set model(v) { localStorage.setItem("model", v); },
+  get provider() { return providers.find((p) => p.id === localStorage.getItem("provider")) || providers[0]; },
+  key: (id) => sessionStorage.getItem("key-" + id) || "",
+  setKey: (id, v) => (v ? sessionStorage.setItem("key-" + id, v) : sessionStorage.removeItem("key-" + id)),
+  model: (id) => localStorage.getItem("model-" + id) || "",
   get mine() { try { return JSON.parse(localStorage.getItem("videos")) || []; } catch { return []; } },
   set mine(v) { localStorage.setItem("videos", JSON.stringify(v.slice(0, 20))); },
 };
 
-const claude = (key = store.key) => new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
+// the AI in use: who, key and model. Taken once per job, so changing the key window half way does no harm
+function currentAi() {
+  const p = store.provider;
+  const key = p && store.key(p.id), model = p && store.model(p.id);
+  return key && model ? { ...p, key, model } : null;
+}
+
+const claude = (key) => new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
+const badKey = (e) => e instanceof Anthropic.AuthenticationError || (e instanceof other.AiError && e.kind === "key");
 
 function explain(e) {
   if (e instanceof Tell) return e.message;
+  if (e instanceof other.AiError) return other.TEXT[e.kind].replace("%", e.who);
   if (e instanceof Anthropic.AuthenticationError) return "Anthropic no acepta esa clave. Revisa que esté completa.";
   if (e instanceof Anthropic.PermissionDeniedError) return "Tu clave no tiene permiso para usar este modelo.";
   if (e instanceof Anthropic.NotFoundError) return "Tu cuenta no puede usar este modelo. Elige el otro en “Mi clave”.";
@@ -47,44 +60,90 @@ function explain(e) {
   return "Algo salió mal. Prueba otra vez.";
 }
 
+const chosen = () => providers.find((p) => p.id === $("provider").value);
+
+function fillModels(list, now) {
+  $("model").replaceChildren(...list.map(([id, name]) => new Option(name, id)));
+  if (list.some(([id]) => id === now)) $("model").value = now;
+  $("model-box").hidden = !list.length;
+}
+
+function showProvider() {
+  const p = chosen(), isClaude = p.id === "anthropic", model = store.model(p.id);
+  $("key").value = store.key(p.id);
+  $("key-link").href = p.keys;
+  $("key-link").textContent = new URL(p.keys).hostname;
+  $("key-goes").textContent = p.name.replace(/ \(muchas.*/, "");
+  $("model-hint").hidden = isClaude;
+  fillModels(isClaude ? CLAUDE_MODELS : model ? [[model, model]] : [], model);
+  $("key").dataset.listed = model ? $("key").value : "";
+  saveLabel();
+  say("key-error", "");
+}
+
 function openKey(message = "") {
-  $("key").value = store.key;
-  $("model").value = store.model;
+  if (!providers.length) return;
+  $("provider").value = store.provider.id;
+  showProvider();
   say("key-error", message);
   if (!$("key-dialog").open) $("key-dialog").showModal();
 }
 
 function showKeyState() {
-  $("open-key").textContent = store.key ? "Mi clave" : "Poner mi clave";
+  $("open-key").textContent = currentAi() ? "Mi clave" : "Poner mi clave";
 }
 
+function saveLabel() { // the other companies need two presses: see the models, then save
+  const key = $("key").value.trim();
+  $("key-save").textContent = chosen().id === "anthropic" || (key && key === $("key").dataset.listed) ? "Guardar" : "Ver modelos";
+}
+
+$("key").oninput = saveLabel;
 $("open-key").onclick = () => openKey();
+$("provider").onchange = showProvider;
 $("key-close").onclick = () => $("key-dialog").close();
-$("key-forget").onclick = () => { store.key = ""; $("key").value = ""; showKeyState(); $("key-dialog").close(); };
+$("key-forget").onclick = () => { store.setKey(chosen().id, ""); $("key").value = ""; showKeyState(); $("key-dialog").close(); };
 $("key-form").onsubmit = async (ev) => {
   ev.preventDefault();
-  const key = $("key").value.trim();
+  const p = chosen(), key = $("key").value.trim(), isClaude = p.id === "anthropic";
   if (!key) return say("key-error", "Pega tu clave primero.");
-  $("key-save").disabled = true;
+  $("key-save").disabled = $("provider").disabled = true;
+  say("key-error", "");
   try {
-    await claude(key).models.retrieve($("model").value); // free: checks the key and the model
-    store.key = key;
-    store.model = $("model").value;
+    if (isClaude) await claude(key).models.retrieve($("model").value); // free: checks the key and the model
+    else if ($("key").dataset.listed !== key) { // first press: this key's own list of models. Second press: save
+      const now = $("model").value;
+      fillModels((await other.models(p, key)).map((id) => [id, id]), now);
+      $("key").dataset.listed = key;
+      saveLabel();
+      $("model").focus();
+      return;
+    }
+    localStorage.setItem("provider", p.id);
+    localStorage.setItem("model-" + p.id, $("model").value);
+    store.setKey(p.id, key);
     showKeyState();
     $("key-dialog").close();
   } catch (e) {
     say("key-error", explain(e));
   } finally {
-    $("key-save").disabled = false;
+    $("key-save").disabled = $("provider").disabled = false;
   }
 };
 
-// ---------------------------------------------------------------- talking to Claude
+// ---------------------------------------------------------------- talking to the AI
 
-async function ask(system, messages, effort, onText) {
-  const model = store.model;
+async function ask(ai, system, messages, effort, onText) {
   abort = new AbortController();
-  const stream = claude().beta.messages.stream({
+  if (ai.id !== "anthropic") {
+    say("spent", `El gasto de la IA va a tu cuenta de ${ai.name.replace(/ \(muchas.*/, "")}.`);
+    const got = await other.ask(ai, system, messages, abort.signal, onText);
+    if (got.why === "refusal") throw new Tell("La IA no quiso escribir esta historia. Prueba con otra idea.");
+    if (got.why === "length") throw new Tell("La respuesta salió demasiado larga para este modelo. Prueba con menos duración o con otro modelo.");
+    return { content: got.text, text: got.text };
+  }
+  const model = ai.model;
+  const stream = claude(ai.key).beta.messages.stream({
     model,
     max_tokens: 64000,
     system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
@@ -98,9 +157,8 @@ async function ask(system, messages, effort, onText) {
   const m = await stream.finalMessage();
   const [i, o, r, w] = PRICE[model], u = m.usage;
   spent += (u.input_tokens * i + u.output_tokens * o + (u.cache_read_input_tokens || 0) * r + (u.cache_creation_input_tokens || 0) * w) / 1e6;
-  $("spent").hidden = false;
-  $("spent").textContent = `Gasto aproximado en tu cuenta de Claude: ${spent < 0.01 ? "menos de 0,01" : spent.toFixed(2).replace(".", ",")} dólares.`;
-  if (m.stop_reason === "refusal") throw new Tell("Claude no quiso escribir esta historia. Prueba con otra idea.");
+  say("spent", `Gasto aproximado en tu cuenta de Claude: ${spent < 0.01 ? "menos de 0,01" : spent.toFixed(2).replace(".", ",")} dólares.`);
+  if (m.stop_reason === "refusal") throw new Tell("La IA no quiso escribir esta historia. Prueba con otra idea.");
   if (m.stop_reason === "max_tokens") throw new Tell("La historia salió demasiado larga. Prueba con menos duración.");
   return { content: m.content, text: m.content.filter((b) => b.type === "text").map((b) => b.text).join("") };
 }
@@ -302,14 +360,15 @@ $("with-friend").onchange = () => { $("friend").hidden = !withFriend(); };
 async function writeScript(ev) {
   ev.preventDefault();
   say("error", "");
-  if (!store.key) return openKey("Para escribir la historia necesitas tu clave de Claude.");
+  const ai = currentAi();
+  if (!ai) return openKey("Para escribir la historia necesitas tu clave de IA.");
   if (!await settle()) return;
   const mine = ++run, secs = seconds(), words = Math.round(secs * WORDS_PER_SECOND);
   show("script-form");
   $("script").value = ""; $("title").value = "";
-  busy(true, "Claude está escribiendo…");
+  busy(true, "La IA está escribiendo…");
   try {
-    const { text } = await ask(config.prompts.script, [{
+    const { text } = await ask(ai, config.prompts.script, [{
       role: "user",
       content: `Idea: ${$("idea").value.trim()}\n\n${castText()}\nLength: about ${words} words (${secs} seconds when read aloud).`,
     }], "medium", (all) => { if (mine === run) fillScript(all); });
@@ -318,7 +377,7 @@ async function writeScript(ev) {
   } catch (e) {
     if (mine !== run) return;
     show("idea-form");
-    if (e instanceof Anthropic.AuthenticationError) openKey(explain(e));
+    if (badKey(e)) openKey(explain(e));
     else say("error", explain(e));
   } finally {
     if (mine === run) busy(false);
@@ -347,7 +406,8 @@ function count() {
 async function makeVideo(ev) {
   ev.preventDefault();
   say("error", "");
-  if (!store.key) return openKey("Para preparar las escenas necesitas tu clave de Claude.");
+  const ai = currentAi();
+  if (!ai) return openKey("Para preparar las escenas necesitas tu clave de IA.");
   const mine = ++run, quality = document.querySelector("[name=quality]:checked").value;
   project = null;
   $("making-title").textContent = $("title").value.trim() || "Tu video";
@@ -359,7 +419,7 @@ async function makeVideo(ev) {
     project = made;
     remember(made);
     const voiced = await waitWhile(made.id, ["voice"], mine);
-    await direct(voiced, made.script, mine);
+    await direct(ai, voiced, made.script, mine);
     await api(`projects/${made.id}/render`, { quality });
     await follow(made.id, mine);
   } catch (e) {
@@ -368,16 +428,16 @@ async function makeVideo(ev) {
 }
 
 // Claude stages the script; the server checks it; Claude fixes what the check found.
-async function direct(p, script, mine) {
+async function direct(ai, p, script, mine) {
   const messages = [{
     role: "user",
     content: `Narration (${p.duration.toFixed(1)} seconds):\n${script}\n\n${castText()}\n\nWhen each word starts, in seconds:\n${p.timings.map(([w, t]) => `${w} ${t}`).join(" | ")}`,
   }];
   let plan = null, left = [], usable = false;
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    step("plan", round ? `Arreglando detalles (vuelta ${round + 1} de ${MAX_ROUNDS})` : "Claude decide quién aparece, dónde y qué hace. Es la parte que más piensa.");
+    step("plan", round ? `Arreglando detalles (vuelta ${round + 1} de ${MAX_ROUNDS})` : "La IA decide quién aparece, dónde y qué hace. Es la parte que más piensa.");
     veil("Preparando las escenas", "", 0.06 + round * 0.01);
-    const { content, text } = await ask(config.prompts.plan, messages, "medium", (all) => {
+    const { content, text } = await ask(ai, config.prompts.plan, messages, "medium", (all) => {
       if (mine !== run) return;
       const n = (all.match(/"text"\s*:/g) || []).length;
       if (n) $("veil-small").textContent = n === 1 ? "1 escena" : `${n} escenas`;
@@ -408,7 +468,7 @@ async function direct(p, script, mine) {
   }
   if (!usable) {
     console.warn("staging problems left", left);
-    throw new Tell("Claude no logró preparar todas las escenas. Haz el guion más simple y prueba otra vez.");
+    throw new Tell("La IA no logró preparar todas las escenas. Haz el guion más simple o prueba con un modelo más grande.");
   }
 }
 
@@ -470,7 +530,7 @@ async function resume(p) {
 function trouble(e, mine, view) {
   if (e instanceof Stop || mine !== run) return;
   show(view);
-  if (e instanceof Anthropic.AuthenticationError) openKey(explain(e));
+  if (badKey(e)) openKey(explain(e));
   else say("error", explain(e));
 }
 
@@ -511,8 +571,10 @@ async function findServer() {
 }
 
 async function begin() {
-  showKeyState();
   try {
+    providers = await (await fetch("/static/providers.json")).json();
+    $("provider").replaceChildren(...providers.map((p) => new Option(p.name, p.id)));
+    showKeyState();
     await findServer();
     config = await api("config");
   } catch (e) {

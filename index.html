@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://*.trycloudflare.com; media-src 'self' https://*.trycloudflare.com; connect-src 'self' https://api.anthropic.com https://*.trycloudflare.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://*.trycloudflare.com; media-src 'self' https://*.trycloudflare.com; connect-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://api.x.ai https://api.deepseek.com https://openrouter.ai https://api.groq.com https://api.mistral.ai https://dashscope-intl.aliyuncs.com https://api.moonshot.ai https://api.minimax.io https://api.cohere.ai https://router.huggingface.co https://api.together.xyz https://api.fireworks.ai https://api.cerebras.ai https://api.deepinfra.com https://api.novita.ai https://api.hyperbolic.xyz https://api.studio.nebius.com https://llm.chutes.ai https://ai-gateway.vercel.sh https://*.trycloudflare.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TownClips: crea tu video de En este pueblo</title>
-<meta name="description" content="Escribe una regla loca y crea un video vertical con personajes de bloques. Usas tu propia clave de Claude.">
+<meta name="description" content="Escribe una regla loca y crea un video vertical con personajes de bloques. Usas tu propia clave de IA.">
 <meta name="theme-color" content="#8fd3f5">
 <link rel="icon" type="image/webp" href="/static/cast/red.webp">
 <link rel="stylesheet" href="/static/style.css">
@@ -27,6 +27,10 @@
         <p id="veil-small"></p>
       </div>
     </div>
+    <aside class="follow">
+      <p><strong>TownClips no cobra.</strong> Si te gusta, apóyame siguiendo mi canal.</p>
+      <a class="yt" href="https://www.youtube.com/@iamciroo?sub_confirmation=1" target="_blank" rel="noopener noreferrer">Seguir a IAM CIROO en YouTube</a>
+    </aside>
   </section>
 
   <section class="work">
@@ -115,6 +119,7 @@
         <button type="button" class="link" id="upgrade">Hacerlo en calidad completa</button>
         <button type="button" class="link" id="again">Crear otro</button>
       </div>
+      <p class="thanks">¿Te gustó? TownClips no cobra: <a href="https://www.youtube.com/@iamciroo?sub_confirmation=1" target="_blank" rel="noopener noreferrer">sigue a IAM CIROO en YouTube</a>.</p>
     </div>
 
     <p class="error" id="error" role="alert" hidden></p>
@@ -133,21 +138,23 @@
 
 <dialog id="key-dialog" aria-labelledby="key-title">
   <form method="dialog" id="key-form">
-    <h2 id="key-title">Tu clave de Claude</h2>
-    <p>Claude escribe la historia y dirige las escenas. El gasto va a tu cuenta de Anthropic, según lo que uses.</p>
+    <h2 id="key-title">Tu clave de IA</h2>
+    <p>Una IA escribe la historia y dirige las escenas. Elige la que ya uses: el gasto va a tu cuenta, según lo que uses.</p>
+    <label for="provider">IA</label>
+    <select id="provider"></select>
     <ol>
-      <li>Entra en <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">platform.claude.com</a> y crea una clave.</li>
+      <li>Entra en <a id="key-link" target="_blank" rel="noopener noreferrer"></a> y crea una clave.</li>
       <li>Ponle un límite de gasto a tu cuenta.</li>
       <li>Pega la clave aquí.</li>
     </ol>
     <label for="key">Clave</label>
-    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-    <label for="model">Modelo</label>
-    <select id="model">
-      <option value="claude-opus-5-6">Opus 5.6, mejores historias</option>
-      <option value="claude-sonnet-5-6">Sonnet 5.6, cuesta la mitad</option>
-    </select>
-    <p class="hint">La clave se queda en esta pestaña y va directo a Anthropic. Nuestro servidor nunca la recibe. Al cerrar la pestaña se borra.</p>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Pégala aquí">
+    <div id="model-box">
+      <label for="model">Modelo</label>
+      <select id="model"></select>
+      <p class="hint" id="model-hint">Los modelos grandes hacen mejores escenas. Los pequeños pueden fallar.</p>
+    </div>
+    <p class="hint">La clave se queda en esta pestaña y va directo a <span id="key-goes"></span>. Nuestro servidor nunca la recibe. Al cerrar la pestaña se borra.</p>
     <p class="error" id="key-error" role="alert" hidden></p>
     <div class="actions">
       <button type="submit" class="go" id="key-save">Guardar</button>

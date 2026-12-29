@@ -1,6 +1,6 @@
 // The page. The AI is called from here with the visitor's own key; the key never goes to our server.
-import Anthropic from "/static/vendor/anthropic.js";
-import * as other from "/static/other_ai.js";
+import Anthropic from "/static/vendor/anthropic.js?v=5b8f824b8c";
+import * as other from "/static/other_ai.js?v=5b8f824b8c";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -578,7 +578,7 @@ async function findServer() {
 
 async function begin() {
   try {
-    providers = await (await fetch("/static/providers.json")).json();
+    providers = await (await fetch("/static/providers.json?v=5b8f824b8c")).json();
     $("provider").replaceChildren(...providers.map((p) => new Option(p.name, p.id)));
     showKeyState();
     await findServer();

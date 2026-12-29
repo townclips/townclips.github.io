@@ -5,163 +5,160 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://*.trycloudflare.com; media-src 'self' https://*.trycloudflare.com; connect-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://api.x.ai https://api.deepseek.com https://openrouter.ai https://api.groq.com https://api.mistral.ai https://dashscope-intl.aliyuncs.com https://api.moonshot.ai https://api.minimax.io https://api.cohere.ai https://router.huggingface.co https://api.together.xyz https://api.fireworks.ai https://api.cerebras.ai https://api.deepinfra.com https://api.novita.ai https://api.hyperbolic.xyz https://api.studio.nebius.com https://llm.chutes.ai https://ai-gateway.vercel.sh https://*.trycloudflare.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TownClips: crea tu video de En este pueblo</title>
-<meta name="description" content="Escribe una regla loca y crea un video vertical con personajes de bloques. Usas tu propia clave de IA.">
-<meta name="theme-color" content="#8fd3f5">
+<meta name="description" content="Escribe una regla loca, pon tu skin de Roblox y descarga tu propio video vertical de En este pueblo.">
+<meta name="theme-color" content="#bfe5fa">
 <link rel="icon" type="image/webp" href="/static/cast/red.webp">
+<link rel="preload" href="/static/fonts/Fredoka-var.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/static/style.css">
-<script type="module" src="/static/app.js"></script>
+<script type="module" src="/static/home.js"></script>
 </head>
-<body>
+<body class="home">
+<a class="skip" href="#main">Saltar al contenido</a>
 <header class="top">
-  <p class="brand">TownClips</p>
-  <button type="button" class="link" id="open-key">Poner mi clave</button>
+  <a class="brand" href="/">TownClips</a>
+  <nav aria-label="Principal">
+    <a class="nav" href="#como">Cómo funciona</a>
+    <a class="nav" href="#preguntas">Preguntas</a>
+    <a class="btn dark" href="/crear.html">Crear video</a>
+  </nav>
 </header>
 
-<main>
-  <section class="stage" aria-label="Tu video">
-    <div class="phone">
-      <video id="screen" src="/static/sample.mp4" muted loop autoplay playsinline></video>
-      <div class="veil" id="veil" hidden>
-        <p class="veil-big" id="veil-big"></p>
-        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><i id="bar"></i></div>
-        <p id="veil-small"></p>
+<main id="main">
+  <section class="hero">
+    <div class="hero-in">
+      <div class="hero-text">
+        <h1>En este pueblo, <span id="rule">si te ríes, te hundes.</span></h1>
+        <p class="lead">Inventa la regla de tu pueblo, pon tu skin de Roblox y descarga un video vertical listo para subir.</p>
+        <div class="actions">
+          <a class="btn big" href="/crear.html">Crear mi video</a>
+          <a class="btn quiet big" href="#como">Cómo funciona</a>
+        </div>
+      </div>
+      <div class="show">
+        <div class="phone" id="phone">
+          <video src="/static/clips/reir.mp4" poster="/static/clips/reir.webp" muted playsinline preload="auto" data-rule="si te ríes, te hundes." class="on"></video>
+          <video src="/static/clips/volar.mp4" poster="/static/clips/volar.webp" muted playsinline preload="metadata" data-rule="si bostezas, sales volando."></video>
+          <video src="/static/clips/pavo.mp4" poster="/static/clips/pavo.webp" muted playsinline preload="metadata" data-rule="si dices gracias, te vuelves pavo."></video>
+          <button type="button" class="pause" id="pause" aria-label="Pausar los ejemplos"><i></i></button>
+        </div>
+        <div class="rules" role="group" aria-label="Ejemplos de reglas">
+          <button type="button" aria-pressed="true">Reírse</button>
+          <button type="button" aria-pressed="false">Bostezar</button>
+          <button type="button" aria-pressed="false">Dar las gracias</button>
+        </div>
       </div>
     </div>
-    <aside class="follow">
-      <p><strong>TownClips no cobra.</strong> Si te gusta, apóyame siguiendo mi canal.</p>
-      <a class="yt" href="https://www.youtube.com/@iamciroo?sub_confirmation=1" target="_blank" rel="noopener noreferrer">Seguir a IAM CIROO en YouTube</a>
-    </aside>
   </section>
 
-  <section class="work">
-    <form id="idea-form" class="view">
-      <h1>En este pueblo, <span id="rule-example">si bostezas, sales volando.</span></h1>
-      <label for="idea">¿Cuál es la regla de tu pueblo?</label>
-      <textarea id="idea" rows="3" maxlength="600" required placeholder="Ejemplo: si pisas una raya del piso, te hundes para siempre"></textarea>
-
-      <fieldset class="who" id="hero">
-        <legend>Protagonista: tú</legend>
-      </fieldset>
-
-      <label class="pick"><input type="checkbox" id="with-friend"> Que salga un amigo</label>
-      <fieldset class="who" id="friend" hidden>
-        <legend>Tu amigo</legend>
-      </fieldset>
-
-      <template id="who">
-        <div class="pair">
-          <div>
-            <label>Nombre<input data-is="name" maxlength="16" autocomplete="off"></label>
-          </div>
-          <div data-is="roblox">
-            <label>Usuario de Roblox<input data-is="user" maxlength="21" placeholder="Para usar su skin" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-          </div>
-          <button type="button" class="small" data-is="bring">Traer skin</button>
+  <section class="band" id="como">
+    <h2>De una idea a un video</h2>
+    <ol class="how">
+      <li>
+        <div class="pic idea" aria-hidden="true"><p>si bostezas, sales volando</p></div>
+        <h3>Escribe la regla</h3>
+        <p>Con una frase basta. La IA escribe el guion y tú cambias lo que quieras.</p>
+      </li>
+      <li>
+        <div class="pic people" aria-hidden="true">
+          <img src="/static/cast/kai.webp" alt="" width="96" height="96"><img src="/static/cast/zoe.webp" alt="" width="96" height="96">
         </div>
-        <p class="hint" data-is="note" role="status" hidden></p>
-        <div class="cast" data-is="cast"></div>
-      </template>
+        <h3>Elige quién sale</h3>
+        <p>Escribe tu usuario de Roblox y sales tú, con tu ropa. También puede salir un amigo.</p>
+      </li>
+      <li>
+        <div class="pic frame" aria-hidden="true"><img src="/static/clips/volando.webp" alt="" width="540" height="400" loading="lazy"></div>
+        <h3>Descarga el video</h3>
+        <p>Con voz, subtítulos y animación. Dura de 15 segundos a minuto y medio.</p>
+      </li>
+    </ol>
+  </section>
 
-      <fieldset>
-        <legend>Duración</legend>
-        <div class="lengths">
-          <label><input type="radio" name="seconds" value="15"><span>15 s</span></label>
-          <label><input type="radio" name="seconds" value="30" checked><span>30 s</span></label>
-          <label><input type="radio" name="seconds" value="45"><span>45 s</span></label>
-          <label><input type="radio" name="seconds" value="60"><span>1 min</span></label>
-          <label><input type="radio" name="seconds" value="90"><span>1 min 30</span></label>
-        </div>
-      </fieldset>
-
-      <label for="voice">Voz</label>
-      <select id="voice"></select>
-
-      <div class="actions">
-        <button type="submit" class="go">Escribir la historia</button>
-        <button type="button" class="link" id="own-script">Ya tengo mi guion</button>
+  <section class="town">
+    <div class="town-in">
+      <div>
+        <h2>Tu skin, o una de estas 33</h2>
+        <p>Si no tienes Roblox, elige un vecino del pueblo. Ponle el nombre que quieras y ya es el protagonista.</p>
       </div>
-    </form>
-
-    <form id="script-form" class="view" hidden>
-      <label for="title">Título</label>
-      <input id="title" maxlength="60" autocomplete="off">
-      <label for="script">Guion</label>
-      <textarea id="script" rows="12" required></textarea>
-      <p class="hint" id="count"></p>
-      <fieldset>
-        <legend>Calidad</legend>
-        <label class="pick"><input type="radio" name="quality" value="preview" checked> Rápida, para probar</label>
-        <label class="pick"><input type="radio" name="quality" value="final"> Completa, para subir (1080 × 1920)</label>
-      </fieldset>
-      <div class="actions">
-        <button type="submit" class="go">Crear el video</button>
-        <button type="button" class="link" id="back">Cambiar la idea</button>
+      <div class="crowd" aria-hidden="true">
+        <img src="/static/cast/red.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/mia.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/kai.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/nora.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/theo.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/zoe.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/ben.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/dad.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/dad_rain.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/dex.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/doctor.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/doctor_suit.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/fogg.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/gary.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/grandma.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/holly.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/ivy.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/jax.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/lily.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/lunchlady.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/mayor.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/milo.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/mom.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/mrsclaus.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/pip.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/pizza_guy.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/principal.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/remy.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/rosa.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/santa.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/skye.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/teacher.webp" alt="" width="96" height="96" loading="lazy">
+        <img src="/static/cast/tess.webp" alt="" width="96" height="96" loading="lazy">
       </div>
-    </form>
-
-    <div id="making" class="view" hidden>
-      <h2 id="making-title"></h2>
-      <ol class="steps" id="steps">
-        <li data-step="voice">Grabar la voz</li>
-        <li data-step="plan">Preparar las escenas</li>
-        <li data-step="check">Revisar las cámaras</li>
-        <li data-step="draw">Dibujar el video</li>
-      </ol>
-      <p class="hint" id="making-note"></p>
-      <div class="actions"><button type="button" class="link" id="cancel">Cancelar</button></div>
     </div>
+  </section>
 
-    <div id="done" class="view" hidden>
-      <h2 id="done-title"></h2>
-      <p>Tu video está listo. Se guarda aquí <span id="keep"></span>, así que descárgalo.</p>
-      <div class="actions">
-        <a class="go" id="download" href="#">Descargar el video</a>
-        <button type="button" class="link" id="upgrade">Hacerlo en calidad completa</button>
-        <button type="button" class="link" id="again">Crear otro</button>
-      </div>
-      <p class="thanks">¿Te gustó? TownClips no cobra: <a href="https://www.youtube.com/@iamciroo?sub_confirmation=1" target="_blank" rel="noopener noreferrer">sigue a IAM CIROO en YouTube</a>.</p>
+  <section class="band ask" id="preguntas">
+    <h2>Antes de empezar</h2>
+    <div class="faq">
+      <details open>
+        <summary>¿Cuánto cuesta?</summary>
+        <p>TownClips no cobra. La historia la escribe una IA con tu propia clave, y esa empresa puede cobrarte según lo que uses. Antes de empezar, pon un límite de gasto en tu cuenta.</p>
+      </details>
+      <details>
+        <summary>¿Qué es una clave de IA y dónde la consigo?</summary>
+        <p>Es un código que deja usar una IA desde otra página. Puedes sacarla en Claude, ChatGPT, Gemini y muchas más: al crear tu video te damos el enlace. Si eres menor de edad, pídele ayuda a un adulto.</p>
+      </details>
+      <details>
+        <summary>¿Alguien puede ver mi clave?</summary>
+        <p>Nosotros no la recibimos. Se queda en tu pestaña, va directo a la IA que elegiste y se borra al cerrar la pestaña.</p>
+      </details>
+      <details>
+        <summary>¿Necesito una cuenta de Roblox?</summary>
+        <p>Solo si quieres usar tu skin, y basta con el nombre de usuario. Nunca pedimos tu contraseña.</p>
+      </details>
+      <details>
+        <summary>¿Cuánto tarda?</summary>
+        <p>La versión rápida de un video corto tarda unos minutos. La de calidad completa tarda bastante más. Se dibuja un video a la vez, así que puede haber fila. Puedes cerrar la página y volver luego desde el mismo navegador.</p>
+      </details>
+      <details>
+        <summary>¿Por qué a veces dice que está apagado?</summary>
+        <p>Los videos se dibujan en una computadora de IAM CIROO. Cuando está apagada, hay que volver más tarde.</p>
+      </details>
     </div>
+  </section>
 
-    <p class="error" id="error" role="alert" hidden></p>
-    <p class="spent" id="spent" hidden></p>
-
-    <section id="mine" hidden>
-      <h2>Mis videos</h2>
-      <ul id="mine-list"></ul>
-    </section>
+  <section class="end">
+    <div class="end-in">
+      <h2>¿Qué está prohibido en tu pueblo?</h2>
+      <div class="actions">
+        <a class="btn big" href="/crear.html">Crear mi video</a>
+        <a class="btn quiet big" href="https://www.youtube.com/@iamciroo?sub_confirmation=1" target="_blank" rel="noopener noreferrer">Seguir a IAM CIROO en YouTube</a>
+      </div>
+      <p>TownClips no cobra. Si te gusta, seguir el canal es la mejor forma de apoyarlo.</p>
+    </div>
   </section>
 </main>
 
-<footer>
-  <p>No es un producto de Roblox ni está afiliado a Roblox. Los personajes y las historias son para todo público.</p>
-</footer>
-
-<dialog id="key-dialog" aria-labelledby="key-title">
-  <form method="dialog" id="key-form">
-    <h2 id="key-title">Tu clave de IA</h2>
-    <p>Una IA escribe la historia y dirige las escenas. Elige la que ya uses: el gasto va a tu cuenta, según lo que uses.</p>
-    <label for="provider">IA</label>
-    <select id="provider"></select>
-    <ol>
-      <li>Entra en <a id="key-link" target="_blank" rel="noopener noreferrer"></a> y crea una clave.</li>
-      <li>Ponle un límite de gasto a tu cuenta.</li>
-      <li>Pega la clave aquí.</li>
-    </ol>
-    <label for="key">Clave</label>
-    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Pégala aquí">
-    <div id="model-box">
-      <label for="model">Modelo</label>
-      <select id="model"></select>
-      <p class="hint" id="model-hint">Los modelos grandes hacen mejores escenas. Los pequeños pueden fallar.</p>
-    </div>
-    <p class="hint">La clave se queda en esta pestaña y va directo a <span id="key-goes"></span>. Nuestro servidor nunca la recibe. Al cerrar la pestaña se borra.</p>
-    <p class="error" id="key-error" role="alert" hidden></p>
-    <div class="actions">
-      <button type="submit" class="go" id="key-save">Guardar</button>
-      <button type="button" class="link" id="key-forget">Borrar mi clave</button>
-      <button type="button" class="link" id="key-close">Cerrar</button>
-    </div>
-  </form>
-</dialog>
+<footer><p>TownClips no es un producto de Roblox ni está afiliado a Roblox. Las historias son para todo público.</p></footer>
 </body>
 </html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://*.trycloudflare.com; media-src 'self' https://*.trycloudflare.com; connect-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://api.x.ai https://api.deepseek.com https://openrouter.ai https://api.groq.com https://api.mistral.ai https://dashscope-intl.aliyuncs.com https://api.moonshot.ai https://api.minimax.io https://api.cohere.ai https://router.huggingface.co https://api.together.xyz https://api.fireworks.ai https://api.cerebras.ai https://api.deepinfra.com https://api.novita.ai https://api.hyperbolic.xyz https://api.studio.nebius.com https://llm.chutes.ai https://ai-gateway.vercel.sh https://*.trycloudflare.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crear video | TownClips</title>
+<meta name="description" content="Escribe una regla loca y crea un video vertical con personajes de bloques. Usas tu propia clave de IA.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/webp" href="/static/cast/red.webp">
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body class="make">
+<header class="top">
+  <a class="brand" href="/">TownClips</a>
+  <ol class="trail" id="trail" aria-label="Pasos">
+    <li aria-current="step">Idea</li><li>Guion</li><li>Video</li>
+  </ol>
+  <button type="button" class="btn quiet" id="open-key">Poner mi clave</button>
+</header>
+
+<main>
+  <section class="stage" aria-label="Tu video">
+    <div class="phone">
+      <video id="screen" src="/static/clips/reir.mp4" muted loop autoplay playsinline></video>
+      <div class="veil" id="veil" hidden>
+        <p class="veil-big" id="veil-big"></p>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><i id="bar"></i></div>
+        <p id="veil-small"></p>
+      </div>
+    </div>
+    <aside class="follow">
+      <p><strong>TownClips no cobra.</strong> Si te gusta, apóyame siguiendo mi canal.</p>
+      <a class="btn yt" href="https://www.youtube.com/@iamciroo?sub_confirmation=1" target="_blank" rel="noopener noreferrer">Seguir a IAM CIROO en YouTube</a>
+    </aside>
+  </section>
+
+  <section class="work">
+    <p class="error" id="error" role="alert" hidden></p>
+    <form id="idea-form" class="view">
+      <h1>Crea tu video</h1>
+      <label for="idea">¿Cuál es la regla de tu pueblo?</label>
+      <textarea id="idea" rows="3" maxlength="600" required placeholder="Ejemplo: si pisas una raya del piso, te hundes para siempre"></textarea>
+
+      <fieldset class="who" id="hero">
+        <legend>Protagonista: tú</legend>
+      </fieldset>
+
+      <label class="pick switch"><input type="checkbox" id="with-friend"><i aria-hidden="true"></i> Que salga un amigo</label>
+      <fieldset class="who" id="friend" hidden>
+        <legend>Tu amigo</legend>
+      </fieldset>
+
+      <template id="who">
+        <div class="pair">
+          <div>
+            <label>Nombre<input data-is="name" maxlength="16" autocomplete="off"></label>
+          </div>
+          <div data-is="roblox">
+            <label>Usuario de Roblox<input data-is="user" maxlength="21" placeholder="Para usar su skin" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          </div>
+          <button type="button" class="btn quiet" data-is="bring">Traer skin</button>
+        </div>
+        <p class="hint" data-is="note" role="status" hidden></p>
+        <div class="cast" data-is="cast"></div>
+      </template>
+
+      <fieldset>
+        <legend>Duración</legend>
+        <div class="lengths">
+          <label><input type="radio" name="seconds" value="15"><span>15 s</span></label>
+          <label><input type="radio" name="seconds" value="30" checked><span>30 s</span></label>
+          <label><input type="radio" name="seconds" value="45"><span>45 s</span></label>
+          <label><input type="radio" name="seconds" value="60"><span>1 min</span></label>
+          <label><input type="radio" name="seconds" value="90"><span>1 min 30</span></label>
+        </div>
+      </fieldset>
+
+      <label for="voice">Voz</label>
+      <select id="voice"></select>
+
+      <div class="actions">
+        <button type="submit" class="btn big">Escribir la historia</button>
+        <button type="button" class="link" id="own-script">Ya tengo mi guion</button>
+      </div>
+    </form>
+
+    <form id="script-form" class="view" hidden>
+      <label for="title">Título</label>
+      <input id="title" maxlength="60" autocomplete="off">
+      <label for="script">Guion</label>
+      <textarea id="script" rows="12" required></textarea>
+      <p class="hint" id="count"></p>
+      <fieldset>
+        <legend>Calidad</legend>
+        <div class="choices">
+          <label><input type="radio" name="quality" value="preview" checked><span><b>Rápida</b> Para ver cómo queda</span></label>
+          <label><input type="radio" name="quality" value="final"><span><b>Completa</b> 1080 × 1920, para subir</span></label>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" class="btn big">Crear el video</button>
+        <button type="button" class="link" id="back">Cambiar la idea</button>
+      </div>
+    </form>
+
+    <div id="making" class="view" hidden>
+      <h2 id="making-title"></h2>
+      <ol class="steps" id="steps">
+        <li data-step="voice">Grabar la voz</li>
+        <li data-step="plan">Preparar las escenas</li>
+        <li data-step="check">Revisar las cámaras</li>
+        <li data-step="draw">Dibujar el video</li>
+      </ol>
+      <p class="hint" id="making-note"></p>
+      <div class="actions"><button type="button" class="link" id="cancel">Cancelar</button></div>
+    </div>
+
+    <div id="done" class="view" hidden>
+      <h2 id="done-title"></h2>
+      <p>Tu video está listo. Se guarda aquí <span id="keep"></span>, así que descárgalo.</p>
+      <div class="actions">
+        <a class="btn big" id="download" href="#">Descargar el video</a>
+        <button type="button" class="link" id="upgrade">Hacerlo en calidad completa</button>
+        <button type="button" class="link" id="again">Crear otro</button>
+      </div>
+      <p class="thanks">¿Te gustó? TownClips no cobra: <a href="https://www.youtube.com/@iamciroo?sub_confirmation=1" target="_blank" rel="noopener noreferrer">sigue a IAM CIROO en YouTube</a>.</p>
+    </div>
+
+    <p class="spent" id="spent" hidden></p>
+
+    <section id="mine" hidden>
+      <h2>Mis videos</h2>
+      <ul id="mine-list"></ul>
+    </section>
+  </section>
+</main>
+
+<footer>
+  <p>No es un producto de Roblox ni está afiliado a Roblox. Los personajes y las historias son para todo público.</p>
+</footer>
+
+<dialog id="key-dialog" aria-labelledby="key-title">
+  <form method="dialog" id="key-form">
+    <h2 id="key-title">Tu clave de IA</h2>
+    <p>Una IA escribe la historia y dirige las escenas. Elige la que ya uses: el gasto va a tu cuenta, según lo que uses.</p>
+    <label for="provider">IA</label>
+    <select id="provider"></select>
+    <ol>
+      <li>Entra en <a id="key-link" target="_blank" rel="noopener noreferrer"></a> y crea una clave.</li>
+      <li>Ponle un límite de gasto a tu cuenta.</li>
+      <li>Pega la clave aquí.</li>
+    </ol>
+    <label for="key">Clave</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Pégala aquí">
+    <div id="model-box">
+      <label for="model">Modelo</label>
+      <select id="model"></select>
+      <p class="hint" id="model-hint">Los modelos grandes hacen mejores escenas. Los pequeños pueden fallar.</p>
+    </div>
+    <p class="hint">La clave se queda en esta pestaña y va directo a <span id="key-goes"></span>. Nuestro servidor nunca la recibe. Al cerrar la pestaña se borra.</p>
+    <p class="error" id="key-error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="submit" class="btn big" id="key-save">Guardar</button>
+      <button type="button" class="link" id="key-forget">Borrar mi clave</button>
+      <button type="button" class="link" id="key-close">Cerrar</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

@@ -204,11 +204,17 @@ async function waitWhile(id, states, mine, each) {
 function say(id, text) {
   $(id).textContent = text || "";
   $(id).hidden = !text;
+  if (text && id === "error") $(id).scrollIntoView({ block: "nearest" });
 }
 
 function show(view) {
   for (const v of document.querySelectorAll(".view")) v.hidden = v.id !== view;
   document.body.classList.toggle("busy", view === "making" || view === "done");
+  const now = { "idea-form": 0, "script-form": 1 }[view] ?? 2;
+  [...$("trail").children].forEach((li, i) => {
+    li.className = i < now ? "ok" : "";
+    if (i === now) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+  });
   if (view !== "making") $("veil").hidden = true;
   if (view !== "done") playSample();
   listMine();
@@ -239,7 +245,7 @@ function playSample() {
   v.dataset.what = "sample";
   v.controls = false;
   v.muted = v.loop = true;
-  v.src = "/static/sample.mp4";
+  v.src = "/static/clips/reir.mp4";
   v.play().catch(() => {});
 }
 
@@ -398,7 +404,7 @@ function busy(on, text = "") {
 
 function count() {
   const n = $("script").value.split(/\s+/).filter(Boolean).length;
-  $("count").textContent = `${n} palabras, unos ${Math.round(n / WORDS_PER_SECOND)} segundos. Puedes cambiar lo que quieras.`;
+  $("count").textContent = !n ? "Pega aquí tu historia. Cada segundo son unas 3 palabras." : `${n} palabras, unos ${Math.round(n / WORDS_PER_SECOND)} segundos. Puedes cambiar lo que quieras.`;
 }
 
 // ---------------------------------------------------------------- 2. a script -> a video
@@ -549,7 +555,7 @@ $("cancel").onclick = async () => {
   if (p) await api(`projects/${p.id}/cancel`, {}).catch(() => {});
   listMine();
 };
-$("again").onclick = () => { document.title = "TownClips: crea tu video de En este pueblo"; run++; show("idea-form"); $("idea").focus(); };
+$("again").onclick = () => { document.title = "Crear video | TownClips"; run++; show("idea-form"); $("idea").focus(); };
 $("upgrade").onclick = async () => {
   const mine = ++run, id = project.id;
   say("error", "");

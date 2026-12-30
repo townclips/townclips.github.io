@@ -1,7 +1,7 @@
 // The page. The AI is called from here with the visitor's own key, and the video is made here too (motor/estudio.js).
-import Anthropic from "/static/vendor/anthropic.js?v=63fd7a2821";
-import * as other from "/static/other_ai.js?v=63fd7a2821";
-import * as estudio from "/static/motor/estudio.js?v=63fd7a2821";
+import Anthropic from "/static/vendor/anthropic.js?v=dfc76efa97";
+import * as other from "/static/other_ai.js?v=dfc76efa97";
+import * as estudio from "/static/motor/estudio.js?v=dfc76efa97";
 
 const $ = (id) => document.getElementById(id);
 const PRICE = { // dollars per million tokens: input, output, cache read, cache write
@@ -144,8 +144,8 @@ function fillVoices(list) {
     return all.length ? [g] : [];
   };
   $("voice").replaceChildren(
-    ...group("ElevenLabs, en español", list.filter((v) => v.es).map((v) => ["el:" + v.id, v.nombre])),
-    ...group("ElevenLabs, otras voces", list.filter((v) => !v.es).map((v) => ["el:" + v.id, v.nombre])),
+    ...group("Gratis, en español", list.filter((v) => v.es).map((v) => ["el:" + v.id, v.nombre])),
+    ...group("Gratis, de otros idiomas (también leen español)", list.filter((v) => !v.es).map((v) => ["el:" + v.id, v.nombre])),
     ...group("Solo en esta computadora", ownVoices()));
   if ([...$("voice").options].some((o) => o.value === now)) $("voice").value = now;
   $("voice").hidden = !$("voice").options.length;
@@ -586,10 +586,10 @@ $("upgrade").onclick = async () => {
 
 async function begin() {
   try {
-    providers = await (await fetch("/static/providers.json?v=63fd7a2821")).json();
+    providers = await (await fetch("/static/providers.json?v=dfc76efa97")).json();
     $("provider").replaceChildren(...providers.map((p) => new Option(p.name, p.id)));
     showKeyState();
-    config = await (await fetch("/static/motor/ajustes.json?v=63fd7a2821")).json();
+    config = await (await fetch("/static/motor/ajustes.json?v=dfc76efa97")).json();
     home = location.hostname === "localhost" ? "" : config.relevo; // on the owner's computer, web/server.py does that work
   } catch (e) {
     return say("error", explain(e));

@@ -1,7 +1,7 @@
 // Hace el video entero en este navegador: voz, revisión de las escenas, dibujo, sonido y archivo MP4.
 import { $imp, $fs, $fmt, aPy, aJs } from './base.js';
 import './plan.js';
-import { Motor, subtitulo } from './motor.js';
+import { Motor, subtitulo, marca } from './motor.js';
 import { armarMP4 } from './mp4.js';
 import { traer, SinSkin } from './piel.js';
 import { SR, prepararVoz, mezclar, cual } from './sonido.js';
@@ -61,10 +61,11 @@ async function eleven(camino, clave, opc = {}) {
   if (r.status === 429) throw new Falla('ElevenLabs está ocupado o llegaste a tu límite. Espera un minuto y prueba otra vez.');
   throw new Falla(`ElevenLabs no respondió bien (${r.status}). Prueba otra vez en un minuto.`);
 }
-// -> [{ id, nombre, es }], primero las que son de español
+// Solo las que el plan gratis puede usar desde otra web: las incluidas (premade) y las que diseñó el visitante (generated).
+// Las de la biblioteca y las clonadas piden un plan de pago. -> [{ id, nombre, es }], primero las que son de español
 export async function vocesEleven(clave) {
-  const L = ((await eleven('/v2/voices?page_size=100', clave)).voices || []).map(v => ({ id: v.voice_id, nombre: v.name, es: v.labels?.language === 'es' || (v.verified_languages || []).some(l => l.language === 'es') }));
-  if (!L.length) throw new Falla('Tu cuenta de ElevenLabs no tiene voces. Agrega una y prueba otra vez.');
+  const L = ((await eleven('/v2/voices?page_size=100', clave)).voices || []).filter(v => ['premade', 'generated'].includes(v.category)).map(v => ({ id: v.voice_id, nombre: v.name, es: v.labels?.language === 'es' || (v.verified_languages || []).some(l => l.language === 'es') }));
+  if (!L.length) throw new Falla('Tu cuenta de ElevenLabs no tiene voces gratis ahora. Crea una con “Voice Design” en su página y vuelve a conectar.');
   return L.filter(v => v.es).concat(L.filter(v => !v.es));
 }
 export async function vozEleven(clave, id, guion, segundos, signal) {
@@ -141,7 +142,7 @@ export async function dibujar({ plan, timings, x, final, skins }, avisa = () => 
   const v = codifica(VideoEncoder, video(w, h), (p, data, d) => { if (d) avcC = d; pics.push({ data, ts: p.timestamp, clave: p.type === 'key' }); }), N = motor.cuadros.length;
   try {
     for (let k = 0; k < N; k++) {
-      motor.dibujar(k); ctx.drawImage(motor.gl.canvas, 0, 0, w, h); subtitulo(ctx, w, h, peli.captions, k / peli.fps, peli.fps);
+      motor.dibujar(k); ctx.drawImage(motor.gl.canvas, 0, 0, w, h); subtitulo(ctx, w, h, peli.captions, k / peli.fps, peli.fps); marca(ctx, w, h);
       const f = new VideoFrame(lienzo, { timestamp: Math.round(k * 1e6 / peli.fps), duration: Math.round(1e6 / peli.fps) }); v.c.encode(f, { keyFrame: k % 48 === 0 }); f.close();
       do { await respiro(); sigue(); v.ve(); } while (v.c.encodeQueueSize > 6);
       if (motor.gl.isContextLost()) throw new Falla('La tarjeta de video se quedó sin memoria. Cierra otras pestañas y prueba otra vez.');

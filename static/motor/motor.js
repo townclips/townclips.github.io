@@ -684,6 +684,11 @@ export class Motor {
 }
 
 // una palabra por vez, un poco abajo del medio (igual que bounce/tools/post.py, estilo "word")
+// la marca de agua: arriba al centro, donde YouTube y TikTok no ponen botones
+export function marca(ctx, W, H) {
+  const px = 27 / 540 * W; ctx.save(); ctx.font = `600 ${px}px Fredoka`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.globalAlpha = .85;
+  ctx.lineWidth = px * .2; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText('townclips.github.io', W / 2, .115 * H); ctx.fillStyle = '#fff'; ctx.fillText('townclips.github.io', W / 2, .115 * H); ctx.restore();
+}
 export function subtitulo(ctx, W, H, caps, t, fps) {
   const q = caps.find(c => c[0] <= t + 1e-6 && t + 1e-6 < c[1]); if (!q) return;
   const n = (t - q[0]) * 30, e = n < 3 ? .78 + .22 * (1 - (1 - Math.max(0, n / 3)) ** 2) : 1;

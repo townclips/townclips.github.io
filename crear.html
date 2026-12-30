@@ -8,8 +8,8 @@
 <meta name="description" content="Escribe una regla loca y crea un video vertical con personajes de bloques. Usas tu propia clave de IA.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/webp" href="/static/cast/red.webp">
-<link rel="stylesheet" href="/static/style.css?v=c9253ac70b">
-<script type="module" src="/static/app.js?v=c9253ac70b"></script>
+<link rel="stylesheet" href="/static/style.css?v=a191825a93">
+<script type="module" src="/static/app.js?v=a191825a93"></script>
 </head>
 <body class="make">
 <header class="top">
@@ -49,10 +49,8 @@
         <legend>Protagonista: tú</legend>
       </fieldset>
 
-      <label class="pick switch"><input type="checkbox" id="with-friend"><i aria-hidden="true"></i> Que salga un amigo</label>
-      <fieldset class="who" id="friend" hidden>
-        <legend>Tu amigo</legend>
-      </fieldset>
+      <div id="friends"></div>
+      <button type="button" class="btn quiet" id="add-friend">Agregar un amigo</button>
 
       <template id="who">
         <div class="pair">
@@ -151,6 +149,7 @@
 <dialog id="key-dialog" aria-labelledby="key-title">
   <form method="dialog" id="key-form">
     <h2 id="key-title">Tu clave de IA</h2>
+    <p class="error" id="key-error" role="alert" hidden></p>
     <p>Una IA escribe la historia y dirige las escenas. Elige la que ya uses: el gasto va a tu cuenta, según lo que uses.</p>
     <label for="provider">IA</label>
     <select id="provider"></select>
@@ -167,7 +166,6 @@
       <p class="hint" id="model-hint">Los modelos grandes hacen mejores escenas. Los pequeños pueden fallar.</p>
     </div>
     <p class="hint">La clave se queda en esta pestaña y va directo a <span id="key-goes"></span>. TownClips nunca la recibe. Al cerrar la pestaña se borra.</p>
-    <p class="error" id="key-error" role="alert" hidden></p>
     <div class="actions">
       <button type="submit" class="btn big" id="key-save">Guardar</button>
       <button type="button" class="link" id="key-forget">Borrar mi clave</button>
@@ -179,6 +177,7 @@
 <dialog id="voice-dialog" aria-labelledby="voice-title">
   <form method="dialog" id="voice-form">
     <h2 id="voice-title">Conectar ElevenLabs</h2>
+    <p class="error" id="voice-error" role="alert" hidden></p>
     <p>ElevenLabs hace la voz que cuenta tu historia. Se usan los créditos de tu cuenta.</p>
     <ol>
       <li>Entra en <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener noreferrer">elevenlabs.io</a> y crea una clave. La cuenta puede ser gratis.</li>
@@ -188,7 +187,6 @@
     <label for="voice-key">Clave de ElevenLabs</label>
     <input id="voice-key" type="password" autocomplete="off" spellcheck="false" placeholder="Pégala aquí">
     <p class="hint">La clave se queda en esta pestaña y va directo a ElevenLabs. TownClips nunca la recibe. Al cerrar la pestaña se borra.</p>
-    <p class="error" id="voice-error" role="alert" hidden></p>
     <div class="actions">
       <button type="submit" class="btn big" id="voice-save">Conectar</button>
       <button type="button" class="link" id="voice-forget">Borrar mi clave</button>

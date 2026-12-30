@@ -1,7 +1,7 @@
 // The page. The AI is called from here with the visitor's own key, and the video is made here too (motor/estudio.js).
-import Anthropic from "/static/vendor/anthropic.js?v=c9253ac70b";
-import * as other from "/static/other_ai.js?v=c9253ac70b";
-import * as estudio from "/static/motor/estudio.js?v=c9253ac70b";
+import Anthropic from "/static/vendor/anthropic.js?v=a191825a93";
+import * as other from "/static/other_ai.js?v=a191825a93";
+import * as estudio from "/static/motor/estudio.js?v=a191825a93";
 
 const $ = (id) => document.getElementById(id);
 const PRICE = { // dollars per million tokens: input, output, cache read, cache write
@@ -42,14 +42,16 @@ function currentAi() {
 }
 
 const claude = (key) => new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
-const badKey = (e) => e instanceof Anthropic.AuthenticationError || (e instanceof other.AiError && e.kind === "key");
+// the key or the model is the problem: the window where both are chosen opens
+const badKey = (e) => e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError || e instanceof Anthropic.NotFoundError
+  || (e instanceof other.AiError && ["key", "model", "plan", "limit", "long"].includes(e.kind));
 
 function explain(e) {
   if (e instanceof Tell) return e.message;
   if (e instanceof other.AiError) return other.TEXT[e.kind].replace("%", e.who);
   if (e instanceof Anthropic.AuthenticationError) return "Anthropic no acepta esa clave. Revisa que esté completa.";
   if (e instanceof Anthropic.PermissionDeniedError) return "Tu clave no tiene permiso para usar este modelo.";
-  if (e instanceof Anthropic.NotFoundError) return "Tu cuenta no puede usar este modelo. Elige el otro en “Mi clave”.";
+  if (e instanceof Anthropic.NotFoundError) return "Tu cuenta no puede usar este modelo. Elige el otro.";
   if (e instanceof Anthropic.RateLimitError) return "Tu cuenta llegó a su límite por ahora. Espera un minuto y prueba otra vez.";
   if (e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message)) return "Tu cuenta de Anthropic no tiene saldo. Añade crédito y prueba otra vez.";
   if (e instanceof Anthropic.APIConnectionError) return "No pude conectar con Claude. Revisa tu internet.";
@@ -61,31 +63,60 @@ function explain(e) {
 
 const chosen = () => providers.find((p) => p.id === $("provider").value);
 
-function fillModels(list, now) {
-  $("model").replaceChildren(...list.map(([id, name]) => new Option(name, id)));
+let looking = 0; // goes up when the key or the company changes: an older list of models is not shown
+
+function fillModels(list, now, good = []) {
+  const all = list.map(([id, name]) => new Option(name, id)), group = (label, some) => {
+    const g = document.createElement("optgroup");
+    g.label = label;
+    g.append(...some);
+    return some.length ? [g] : [];
+  };
+  $("model").replaceChildren(...(good.length ? [...group("Recomendados", good.map((id) => new Option(id, id))), ...group("Todos los demás", all.filter((o) => !good.includes(o.value)))] : all));
   if (list.some(([id]) => id === now)) $("model").value = now;
   $("model-box").hidden = !list.length;
 }
 
 function showProvider() {
-  const p = chosen(), isClaude = p.id === "anthropic", model = store.model(p.id);
+  const p = chosen(), isClaude = p.id === "anthropic";
+  looking++;
   $("key").value = store.key(p.id);
   $("key-link").href = p.keys;
   $("key-link").textContent = new URL(p.keys).hostname;
   $("key-goes").textContent = p.name.replace(/ \(muchas.*/, "");
   $("model-hint").hidden = isClaude;
-  fillModels(isClaude ? CLAUDE_MODELS : model ? [[model, model]] : [], model);
-  $("key").dataset.listed = model ? $("key").value : "";
+  fillModels(isClaude ? CLAUDE_MODELS : [], store.model(p.id));
+  $("key").dataset.listed = "";
+  $("key-save").disabled = false;
   saveLabel();
   say("key-error", "");
+  if (!isClaude && $("key").value) look(); // a key saved before: its whole list, so the model can be changed
+}
+
+// this key's own list of models
+async function look() {
+  const p = chosen(), key = $("key").value.trim(), mine = ++looking;
+  $("key-save").disabled = true;
+  $("key-save").textContent = "Buscando modelos…";
+  try {
+    const ids = await other.models(p, key);
+    if (mine !== looking) return;
+    fillModels(ids.map((id) => [id, id]), store.model(p.id), other.best(p, ids));
+    $("key").dataset.listed = key;
+  } catch (e) {
+    if (mine === looking) say("key-error", explain(e));
+  }
+  if (mine !== looking) return;
+  $("key-save").disabled = false;
+  saveLabel();
 }
 
 function openKey(message = "") {
   if (!providers.length) return;
   $("provider").value = store.provider.id;
   showProvider();
-  say("key-error", message);
   if (!$("key-dialog").open) $("key-dialog").showModal();
+  say("key-error", message); // once open, so it scrolls into view
 }
 
 function showKeyState() {
@@ -97,7 +128,12 @@ function saveLabel() { // the other companies need two presses: see the models, 
   $("key-save").textContent = chosen().id === "anthropic" || (key && key === $("key").dataset.listed) ? "Guardar" : "Ver modelos";
 }
 
-$("key").oninput = saveLabel;
+$("key").oninput = () => {
+  looking++;
+  $("key-save").disabled = false;
+  if (chosen().id !== "anthropic") $("model-box").hidden = $("key").value.trim() !== $("key").dataset.listed; // another key, another list
+  saveLabel();
+};
 $("open-key").onclick = () => openKey();
 $("provider").onchange = showProvider;
 $("key-close").onclick = () => $("key-dialog").close();
@@ -106,18 +142,15 @@ $("key-form").onsubmit = async (ev) => {
   ev.preventDefault();
   const p = chosen(), key = $("key").value.trim(), isClaude = p.id === "anthropic";
   if (!key) return say("key-error", "Pega tu clave primero.");
-  $("key-save").disabled = $("provider").disabled = true;
   say("key-error", "");
+  if (!isClaude && $("key").dataset.listed !== key) { // first press: see the models. Second press: save
+    await look();
+    if (!$("model-box").hidden) $("model").focus();
+    return;
+  }
+  $("key-save").disabled = $("provider").disabled = true;
   try {
     if (isClaude) await claude(key).models.retrieve($("model").value); // free: checks the key and the model
-    else if ($("key").dataset.listed !== key) { // first press: this key's own list of models. Second press: save
-      const now = $("model").value;
-      fillModels((await other.models(p, key)).map((id) => [id, id]), now);
-      $("key").dataset.listed = key;
-      saveLabel();
-      $("model").focus();
-      return;
-    }
     localStorage.setItem("provider", p.id);
     localStorage.setItem("model-" + p.id, $("model").value);
     store.setKey(p.id, key);
@@ -154,8 +187,8 @@ function fillVoices(list) {
 
 function openVoice(message = "") {
   $("voice-key").value = voiceKey();
-  say("voice-error", message);
   if (!$("voice-dialog").open) $("voice-dialog").showModal();
+  say("voice-error", message);
 }
 
 async function makeVoice(script, signal) {
@@ -226,7 +259,7 @@ async function ask(ai, system, messages, effort, onText) {
 function say(id, text) {
   $(id).textContent = text || "";
   $(id).hidden = !text;
-  if (text && id === "error") $(id).scrollIntoView({ block: "nearest" });
+  if (text && id.endsWith("error")) $(id).scrollIntoView({ block: "nearest" });
 }
 
 function show(view) {
@@ -295,12 +328,13 @@ async function listMine() {
   }));
 }
 
-// ---------------------------------------------------------------- who is in it: the hero and a friend
+// ---------------------------------------------------------------- who is in it: the hero and up to five more
 
-const people = { hero: person("hero", "skin1", "Leo"), friend: person("friend", "skin2", "Mia") };
+const PLAIN = [["Leo", "red"], ["Mia", "mia"], ["Kai", "kai"], ["Nora", "nora"], ["Theo", "theo"], ["Zoe", "zoe"]]; // a name and a look for each place
+const people = [person($("hero"), 0)]; // the first one is the hero
 
-function person(id, role, plain) {
-  const box = $(id);
+function person(box, place) {
+  const role = "skin" + (place + 1), plain = PLAIN[place][0];
   box.append($("who").content.cloneNode(true));
   const at = (k) => box.querySelector(`[data-is=${k}]`);
   const me = { skin: null, bringing: null };
@@ -309,7 +343,7 @@ function person(id, role, plain) {
 
   function tile(value, src, label, checked) {
     const l = document.createElement("label"), i = document.createElement("input"), img = new Image(80, 80);
-    i.type = "radio"; i.name = id; i.value = value; i.checked = checked;
+    i.type = "radio"; i.name = "who-" + role; i.value = value; i.checked = checked;
     i.setAttribute("aria-label", label);
     img.src = src; img.alt = ""; img.loading = "lazy";
     l.append(i, img);
@@ -345,7 +379,8 @@ function person(id, role, plain) {
   at("bring").onclick = start;
   at("user").onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); start(); } };
 
-  me.fill = (cast, first, skins) => {
+  me.fill = (cast, skins) => {
+    const first = PLAIN[place][1];
     at("roblox").hidden = at("bring").hidden = !skins;
     if (!skins) note("Muy pronto vas a poder usar tu skin de Roblox. Por ahora, elige un personaje.");
     at("cast").append(...cast.map((n) => tile(n, `/static/cast/${n}.webp`, n.replace("_", " "), n === first)));
@@ -357,26 +392,60 @@ function person(id, role, plain) {
   };
   Object.defineProperties(me, {
     name: { get: () => at("name").value.replace(/[^\p{L}\p{N} _-]/gu, "").trim() || plain },
-    pick: { get: () => box.querySelector(`[name=${id}]:checked`).value },
+    pick: { get: () => at("cast").querySelector(":checked").value },
     role: { value: role },
+    place: { value: place },
+    box: { value: box },
   });
   return me;
 }
 
-const withFriend = () => $("with-friend").checked;
 const seconds = () => Number(document.querySelector("[name=seconds]:checked").value);
-const cast = () => (withFriend() ? [people.hero, people.friend] : [people.hero]);
-const settle = async () => (await Promise.all(cast().map((p) => p.settle()))).every(Boolean);
 
-function castText() {
-  const { hero, friend } = people;
-  return `The hero and narrator "yo" is called ${hero.name} and is the character "${hero.pick}".`
-    + (withFriend() ? `\nThe hero's friend is called ${friend.name} and is the character "${friend.pick}".` : "");
+async function settle() {
+  say("error", "");
+  if (!(await Promise.all(people.map((p) => p.settle()))).every(Boolean)) return false;
+  const names = people.map((p) => p.name.toLowerCase()), twice = people.find((p, i) => names.indexOf(names[i]) !== i);
+  if (twice) say("error", `Hay dos personajes que se llaman ${twice.name}. Ponle otro nombre a uno.`);
+  return !twice;
 }
 
-const skinsUsed = () => Object.fromEntries(cast().filter((p) => p.pick === p.role).map((p) => [p.role, p.skin.piel]));
+function castText() {
+  const [hero, ...rest] = people;
+  return `The hero and narrator "yo" is called ${hero.name} and is the character "${hero.pick}".`
+    + (rest.length ? `\nThe hero's friends, all of them in the story:\n${rest.map((p) => `- ${p.name}: character "${p.pick}"`).join("\n")}` : "");
+}
 
-$("with-friend").onchange = () => { $("friend").hidden = !withFriend(); };
+let everyone = null; // [looks to choose from, are Roblox skins available], once the settings are here
+
+function addFriend() {
+  const place = PLAIN.findIndex((_, i) => !people.some((p) => p.place === i)), box = document.createElement("fieldset"), title = document.createElement("legend"), out = document.createElement("button");
+  if (place < 0 || !everyone) return;
+  box.className = "who";
+  out.type = "button"; out.className = "link remove"; out.textContent = "Quitar";
+  box.append(title);
+  const p = person(box, place);
+  box.append(out);
+  out.onclick = () => { people.splice(people.indexOf(p), 1); box.remove(); countPeople(); $("add-friend").focus(); };
+  p.fill(...everyone);
+  people.push(p);
+  $("friends").append(box);
+  countPeople();
+  box.querySelector("input").focus();
+}
+
+function countPeople() {
+  people.slice(1).forEach((p, i) => {
+    p.box.querySelector("legend").textContent = "Amigo " + (i + 1);
+    p.box.querySelector(".remove").setAttribute("aria-label", "Quitar al amigo " + (i + 1));
+  });
+  $("add-friend").disabled = people.length === PLAIN.length;
+  $("add-friend").textContent = people.length === PLAIN.length ? "Ya son 6, el máximo" : people.length > 1 ? "Agregar otro amigo" : "Agregar un amigo";
+}
+
+const skinsUsed = () => Object.fromEntries(people.filter((p) => p.pick === p.role).map((p) => [p.role, p.skin.piel]));
+
+$("add-friend").onclick = addFriend;
 
 // ---------------------------------------------------------------- 1. the idea -> a script
 
@@ -586,10 +655,10 @@ $("upgrade").onclick = async () => {
 
 async function begin() {
   try {
-    providers = await (await fetch("/static/providers.json?v=c9253ac70b")).json();
+    providers = await (await fetch("/static/providers.json?v=a191825a93")).json();
     $("provider").replaceChildren(...providers.map((p) => new Option(p.name, p.id)));
     showKeyState();
-    config = await (await fetch("/static/motor/ajustes.json?v=c9253ac70b")).json();
+    config = await (await fetch("/static/motor/ajustes.json?v=a191825a93")).json();
     home = location.hostname === "localhost" ? "" : config.relevo; // on the owner's computer, web/server.py does that work
   } catch (e) {
     return say("error", explain(e));
@@ -601,8 +670,8 @@ async function begin() {
   const first = ["red", "mia", "kai", "nora", "theo", "zoe"].filter((n) => config.cast.includes(n));
   const all = [...first, ...config.cast.filter((c) => !first.includes(c))];
   const skins = config.skins && (location.hostname === "localhost" || !!config.relevo); // on the internet they need our Worker
-  people.hero.fill(all, first[0], skins);
-  people.friend.fill(all, first[1], skins);
+  everyone = [all, skins];
+  people[0].fill(all, skins);
   $("screen").dataset.what = "sample";
   listMine();
 }

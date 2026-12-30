@@ -189,6 +189,8 @@ textarea { resize: vertical; }
 fieldset { border: 0; padding: 0; margin: 0 0 1.5rem; min-width: 0; }
 .who { border-top: 1px solid var(--line); padding-top: 1.5rem; }
 .who legend { float: left; width: 100%; font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; }
+.who .remove { padding: .4rem 0; }
+#add-friend { margin-bottom: 1.75rem; }
 .who .pair { clear: both; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 0 .75rem; align-items: end; }
 .who .pair label { margin: 0; }
 .who .pair input { margin: .4rem 0 1rem; }
@@ -197,18 +199,12 @@ fieldset { border: 0; padding: 0; margin: 0 0 1.5rem; min-width: 0; }
 .cast { display: flex; gap: .5rem; overflow-x: auto; padding: 4px 4px .75rem; margin-inline: -4px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 .cast label { flex: none; margin: 0; cursor: pointer; scroll-snap-align: start; position: relative; transition: transform 160ms var(--ease-out); }
 .cast label:active { transform: scale(.97); }
-.cast input, .lengths input, .choices input, .switch input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.cast input, .lengths input, .choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .cast img { width: 4.75rem; height: 4.75rem; border-radius: .9rem; background: #e6e6e6; outline: 3px solid transparent; outline-offset: -3px; transition: outline-color 160ms ease; }
 .cast input:checked + img { outline-color: var(--red); }
 .cast input:focus-visible + img { outline-color: var(--focus); outline-offset: 1px; }
 .cast .own img { background: #ffe58a; }
 
-.switch { position: relative; display: flex; align-items: center; gap: .75rem; width: fit-content; min-height: 2.75rem; margin-bottom: 1rem; cursor: pointer; }
-.switch i { width: 2.75rem; height: 1.6rem; border-radius: 1rem; background: var(--edge); padding: 3px; transition: background-color 180ms ease; }
-.switch i::before { content: ""; display: block; height: 100%; aspect-ratio: 1; border-radius: 50%; background: #fff; transition: transform 200ms var(--ease-out); }
-.switch input:checked + i { background: var(--grass-dark); }
-.switch input:checked + i::before { transform: translateX(1.15rem); }
-.switch input:focus-visible + i { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .lengths { display: flex; flex-wrap: wrap; gap: .5rem; }
 .lengths label, .choices label { position: relative; margin: 0; cursor: pointer; }

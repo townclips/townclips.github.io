@@ -1,7 +1,7 @@
 // The page. The AI is called from here with the visitor's own key, and the video is made here too (motor/estudio.js).
-import Anthropic from "/static/vendor/anthropic.js?v=a191825a93";
-import * as other from "/static/other_ai.js?v=a191825a93";
-import * as estudio from "/static/motor/estudio.js?v=a191825a93";
+import Anthropic from "/static/vendor/anthropic.js?v=aa4d5a52ae";
+import * as other from "/static/other_ai.js?v=aa4d5a52ae";
+import * as estudio from "/static/motor/estudio.js?v=aa4d5a52ae";
 
 const $ = (id) => document.getElementById(id);
 const PRICE = { // dollars per million tokens: input, output, cache read, cache write
@@ -22,15 +22,25 @@ let abort = null;
 const Stop = estudio.Parado; // the visitor cancelled
 const Tell = estudio.Falla; // the message is for the visitor
 
-// ---------------------------------------------------------------- key (this tab only)
+// ---------------------------------------------------------------- keys: kept in this browser, or only in this tab if the visitor prefers
+
+const secret = {
+  get: (k) => sessionStorage.getItem(k) || localStorage.getItem(k) || "",
+  set(k, v, remember) {
+    sessionStorage.removeItem(k);
+    localStorage.removeItem(k);
+    if (v) (remember ? localStorage : sessionStorage).setItem(k, v);
+  },
+  remembered: (k) => !sessionStorage.getItem(k), // what its box shows: yes, unless they said no
+};
 
 let providers = [];
 const CLAUDE_MODELS = [["claude-opus-5-6", "Opus 5.6, mejores historias"], ["claude-sonnet-5-6", "Sonnet 5.6, cuesta la mitad"]];
 
 const store = {
   get provider() { return providers.find((p) => p.id === localStorage.getItem("provider")) || providers[0]; },
-  key: (id) => sessionStorage.getItem("key-" + id) || "",
-  setKey: (id, v) => (v ? sessionStorage.setItem("key-" + id, v) : sessionStorage.removeItem("key-" + id)),
+  key: (id) => secret.get("key-" + id),
+  setKey: (id, v, remember) => secret.set("key-" + id, v, remember),
   model: (id) => localStorage.getItem("model-" + id) || "",
 };
 
@@ -81,6 +91,7 @@ function showProvider() {
   const p = chosen(), isClaude = p.id === "anthropic";
   looking++;
   $("key").value = store.key(p.id);
+  $("key-keep").checked = secret.remembered("key-" + p.id);
   $("key-link").href = p.keys;
   $("key-link").textContent = new URL(p.keys).hostname;
   $("key-goes").textContent = p.name.replace(/ \(muchas.*/, "");
@@ -153,7 +164,7 @@ $("key-form").onsubmit = async (ev) => {
     if (isClaude) await claude(key).models.retrieve($("model").value); // free: checks the key and the model
     localStorage.setItem("provider", p.id);
     localStorage.setItem("model-" + p.id, $("model").value);
-    store.setKey(p.id, key);
+    store.setKey(p.id, key, $("key-keep").checked);
     showKeyState();
     $("key-dialog").close();
   } catch (e) {
@@ -163,9 +174,9 @@ $("key-form").onsubmit = async (ev) => {
   }
 };
 
-// ---------------------------------------------------------------- the voice: the visitor's own ElevenLabs account (this tab only)
+// ---------------------------------------------------------------- the voice: the visitor's own ElevenLabs account
 
-const voiceKey = () => sessionStorage.getItem("key-voice") || "";
+const voiceKey = () => secret.get("key-voice");
 const ownVoices = () => (location.hostname === "localhost" ? Object.entries(config.voices) : []); // on the owner's computer, web/server.py also has these
 let said = null; // the last voice made: trying again with the same script does not spend credits twice
 
@@ -187,6 +198,7 @@ function fillVoices(list) {
 
 function openVoice(message = "") {
   $("voice-key").value = voiceKey();
+  $("voice-keep").checked = secret.remembered("key-voice");
   if (!$("voice-dialog").open) $("voice-dialog").showModal();
   say("voice-error", message);
 }
@@ -202,7 +214,7 @@ async function makeVoice(script, signal) {
 $("voice").onchange = () => localStorage.setItem("voice", $("voice").value);
 $("open-voice").onclick = () => openVoice();
 $("voice-close").onclick = () => $("voice-dialog").close();
-$("voice-forget").onclick = () => { sessionStorage.removeItem("key-voice"); fillVoices([]); $("voice-dialog").close(); };
+$("voice-forget").onclick = () => { secret.set("key-voice", ""); fillVoices([]); $("voice-dialog").close(); };
 $("voice-form").onsubmit = async (ev) => {
   ev.preventDefault();
   const key = $("voice-key").value.trim();
@@ -211,7 +223,7 @@ $("voice-form").onsubmit = async (ev) => {
   say("voice-error", "");
   try {
     const list = await estudio.vocesEleven(key); // free: checks the key too
-    sessionStorage.setItem("key-voice", key);
+    secret.set("key-voice", key, $("voice-keep").checked);
     fillVoices(list);
     $("voice").selectedIndex = Math.max(0, [...$("voice").options].findIndex((o) => o.value === localStorage.getItem("voice") && o.value.startsWith("el:")));
     $("voice-dialog").close();
@@ -365,6 +377,7 @@ function person(box, place) {
       at("cast").prepend(l);
       at("cast").scrollTo({ left: 0 });
       if (!at("name").value.trim() || at("name").value === me.named) at("name").value = me.named = got.nombre.slice(0, 16); // a name they typed stays
+      saveSetup();
       note(got.perdidas ? `Lista la skin de ${got.nombre}, pero no pude usar ${got.perdidas === 1 ? "una prenda" : got.perdidas + " prendas"}.` : `Lista la skin de ${got.nombre}.`);
       return true;
     } catch (e) {
@@ -384,6 +397,18 @@ function person(box, place) {
     at("roblox").hidden = at("bring").hidden = !skins;
     if (!skins) note("Muy pronto vas a poder usar tu skin de Roblox. Por ahora, elige un personaje.");
     at("cast").append(...cast.map((n) => tile(n, `/static/cast/${n}.webp`, n.replace("_", " "), n === first)));
+  };
+  me.save = () => {
+    const user = at("user").value.trim(), own = user && user !== me.passed; // their skin, even if it is still on its way
+    return { place, name: at("name").value.trim(), user, pick: own ? role : me.pick };
+  };
+  me.restore = (old) => {
+    at("name").value = String(old.name || "").slice(0, 16);
+    at("user").value = String(old.user || "").slice(0, 21);
+    if (old.pick === role && at("user").value && !at("roblox").hidden) return start();
+    const i = [...at("cast").querySelectorAll("input")].find((x) => x.value === old.pick);
+    if (i) i.checked = true;
+    me.passed = at("user").value.trim(); // they had chosen from the list
   };
   // a user name typed but not brought yet: bring it now, so nobody loses their skin by forgetting the button
   me.settle = async () => {
@@ -418,21 +443,48 @@ function castText() {
 
 let everyone = null; // [looks to choose from, are Roblox skins available], once the settings are here
 
-function addFriend() {
-  const place = PLAIN.findIndex((_, i) => !people.some((p) => p.place === i)), box = document.createElement("fieldset"), title = document.createElement("legend"), out = document.createElement("button");
+function addFriend(old) {
+  const free = (i) => i in PLAIN && !people.some((p) => p.place === i), place = free(old?.place) ? old.place : PLAIN.findIndex((_, i) => free(i)), box = document.createElement("fieldset"), title = document.createElement("legend"), out = document.createElement("button");
   if (place < 0 || !everyone) return;
   box.className = "who";
   out.type = "button"; out.className = "link remove"; out.textContent = "Quitar";
   box.append(title);
   const p = person(box, place);
   box.append(out);
-  out.onclick = () => { people.splice(people.indexOf(p), 1); box.remove(); countPeople(); $("add-friend").focus(); };
+  out.onclick = () => { people.splice(people.indexOf(p), 1); box.remove(); countPeople(); saveSetup(); $("add-friend").focus(); };
   p.fill(...everyone);
   people.push(p);
   $("friends").append(box);
   countPeople();
+  if (old) return p.restore(old);
   box.querySelector("input").focus();
+  saveSetup();
 }
+
+// ---------------------------------------------------------------- what they chose last time
+
+const CHOICES = ["seconds", "quality"];
+
+function saveSetup() {
+  if (!everyone || saveSetup.off) return;
+  const setup = { people: people.map((p) => p.save()) };
+  for (const n of CHOICES) setup[n] = document.querySelector(`[name=${n}]:checked`).value;
+  localStorage.setItem("setup", JSON.stringify(setup));
+}
+
+function restoreSetup() {
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem("setup")); } catch { /* not ours: start fresh */ }
+  if (!old) return;
+  saveSetup.off = true; // half restored is not worth saving
+  try {
+    for (const n of CHOICES) for (const i of document.querySelectorAll(`[name=${n}]`)) if (i.value === old[n]) i.checked = true;
+    const [hero, ...rest] = Array.isArray(old.people) ? old.people.filter((p) => p && typeof p === "object") : [];
+    if (hero) people[0].restore(hero);
+    rest.slice(0, PLAIN.length - 1).forEach(addFriend);
+  } finally { saveSetup.off = false; }
+}
+
 
 function countPeople() {
   people.slice(1).forEach((p, i) => {
@@ -445,7 +497,9 @@ function countPeople() {
 
 const skinsUsed = () => Object.fromEntries(people.filter((p) => p.pick === p.role).map((p) => [p.role, p.skin.piel]));
 
-$("add-friend").onclick = addFriend;
+$("add-friend").onclick = () => addFriend();
+$("idea-form").addEventListener("change", saveSetup);
+$("script-form").addEventListener("change", saveSetup);
 
 // ---------------------------------------------------------------- 1. the idea -> a script
 
@@ -655,10 +709,10 @@ $("upgrade").onclick = async () => {
 
 async function begin() {
   try {
-    providers = await (await fetch("/static/providers.json?v=a191825a93")).json();
+    providers = await (await fetch("/static/providers.json?v=aa4d5a52ae")).json();
     $("provider").replaceChildren(...providers.map((p) => new Option(p.name, p.id)));
     showKeyState();
-    config = await (await fetch("/static/motor/ajustes.json?v=a191825a93")).json();
+    config = await (await fetch("/static/motor/ajustes.json?v=aa4d5a52ae")).json();
     home = location.hostname === "localhost" ? "" : config.relevo; // on the owner's computer, web/server.py does that work
   } catch (e) {
     return say("error", explain(e));
@@ -666,12 +720,13 @@ async function begin() {
   const local = (navigator.languages || []).find((l) => /^es-(MX|AR|ES|CO)$/i.test(l));
   fillVoices([]);
   if (local && ownVoices().length) $("voice").value = Object.keys(config.voices).find((v) => v.toLowerCase().startsWith(local.toLowerCase()));
-  if (voiceKey()) estudio.vocesEleven(voiceKey()).then(fillVoices, (e) => say("error", explain(e))); // the page was reloaded
+  if (voiceKey()) estudio.vocesEleven(voiceKey()).then(fillVoices, (e) => say("error", explain(e))); // connected on an earlier visit
   const first = ["red", "mia", "kai", "nora", "theo", "zoe"].filter((n) => config.cast.includes(n));
   const all = [...first, ...config.cast.filter((c) => !first.includes(c))];
   const skins = config.skins && (location.hostname === "localhost" || !!config.relevo); // on the internet they need our Worker
   everyone = [all, skins];
   people[0].fill(all, skins);
+  restoreSetup();
   $("screen").dataset.what = "sample";
   listMine();
 }

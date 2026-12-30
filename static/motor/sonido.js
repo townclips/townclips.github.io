@@ -1,5 +1,5 @@
 // El sonido del video, igual que audio_tools/mix.py y vo_prep.py: voz con pausas cortas, efectos, musica suave y volumen parejo.
-import { Azar } from './azar.js?v=a191825a93';
+import { Azar } from './azar.js?v=aa4d5a52ae';
 export const SR = 48000;
 const db = x => 10 ** (x / 20), rms = (x, f = () => true) => { let s = 0, n = 0; for (const v of x) if (f(v)) { s += v * v; n++; } return 20 * Math.log10(Math.sqrt(s / Math.max(1, n)) + 1e-9); };
 const pct = (a, p) => { const s = Float32Array.from(a).sort(), i = (s.length - 1) * p / 100, k = Math.floor(i); return s[k] + ((s[k + 1] ?? s[k]) - s[k]) * (i - k); };

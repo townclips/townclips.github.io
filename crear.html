@@ -8,8 +8,8 @@
 <meta name="description" content="Escribe una regla loca y crea un video vertical con personajes de bloques. Usas tu propia clave de IA.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/webp" href="/static/cast/red.webp">
-<link rel="stylesheet" href="/static/style.css?v=a191825a93">
-<script type="module" src="/static/app.js?v=a191825a93"></script>
+<link rel="stylesheet" href="/static/style.css?v=aa4d5a52ae">
+<script type="module" src="/static/app.js?v=aa4d5a52ae"></script>
 </head>
 <body class="make">
 <header class="top">
@@ -165,7 +165,8 @@
       <select id="model"></select>
       <p class="hint" id="model-hint">Los modelos grandes hacen mejores escenas. Los pequeños pueden fallar.</p>
     </div>
-    <p class="hint">La clave se queda en esta pestaña y va directo a <span id="key-goes"></span>. TownClips nunca la recibe. Al cerrar la pestaña se borra.</p>
+    <label class="keep"><input type="checkbox" id="key-keep" checked> Recordar mi clave en este navegador</label>
+    <p class="hint">Quítalo si la computadora es de otra persona. La clave va directo a <span id="key-goes"></span>: TownClips nunca la recibe.</p>
     <div class="actions">
       <button type="submit" class="btn big" id="key-save">Guardar</button>
       <button type="button" class="link" id="key-forget">Borrar mi clave</button>
@@ -186,7 +187,8 @@
     </ol>
     <label for="voice-key">Clave de ElevenLabs</label>
     <input id="voice-key" type="password" autocomplete="off" spellcheck="false" placeholder="Pégala aquí">
-    <p class="hint">La clave se queda en esta pestaña y va directo a ElevenLabs. TownClips nunca la recibe. Al cerrar la pestaña se borra.</p>
+    <label class="keep"><input type="checkbox" id="voice-keep" checked> Recordar mi clave en este navegador</label>
+    <p class="hint">Quítalo si la computadora es de otra persona. La clave va directo a ElevenLabs: TownClips nunca la recibe.</p>
     <div class="actions">
       <button type="submit" class="btn big" id="voice-save">Conectar</button>
       <button type="button" class="link" id="voice-forget">Borrar mi clave</button>

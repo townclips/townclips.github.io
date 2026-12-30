@@ -251,6 +251,8 @@ dialog[open]::backdrop { opacity: 1; }
 @starting-style { dialog[open] { opacity: 0; transform: scale(.97); } dialog[open]::backdrop { opacity: 0; } }
 dialog p { margin-bottom: 1rem; }
 dialog ol { padding-left: 1.3rem; margin: 0 0 1.25rem; }
+.keep { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; margin: 0; cursor: pointer; }
+.keep input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--grass-dark); }
 dialog .error { margin-bottom: 1rem; }
 
 @media (max-width: 60rem) {

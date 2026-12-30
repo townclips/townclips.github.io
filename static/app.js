@@ -1,7 +1,7 @@
 // The page. The AI is called from here with the visitor's own key, and the video is made here too (motor/estudio.js).
-import Anthropic from "/static/vendor/anthropic.js?v=dfc76efa97";
-import * as other from "/static/other_ai.js?v=dfc76efa97";
-import * as estudio from "/static/motor/estudio.js?v=dfc76efa97";
+import Anthropic from "/static/vendor/anthropic.js?v=c9253ac70b";
+import * as other from "/static/other_ai.js?v=c9253ac70b";
+import * as estudio from "/static/motor/estudio.js?v=c9253ac70b";
 
 const $ = (id) => document.getElementById(id);
 const PRICE = { // dollars per million tokens: input, output, cache read, cache write
@@ -586,10 +586,10 @@ $("upgrade").onclick = async () => {
 
 async function begin() {
   try {
-    providers = await (await fetch("/static/providers.json?v=dfc76efa97")).json();
+    providers = await (await fetch("/static/providers.json?v=c9253ac70b")).json();
     $("provider").replaceChildren(...providers.map((p) => new Option(p.name, p.id)));
     showKeyState();
-    config = await (await fetch("/static/motor/ajustes.json?v=dfc76efa97")).json();
+    config = await (await fetch("/static/motor/ajustes.json?v=c9253ac70b")).json();
     home = location.hostname === "localhost" ? "" : config.relevo; // on the owner's computer, web/server.py does that work
   } catch (e) {
     return say("error", explain(e));

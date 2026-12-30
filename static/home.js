@@ -27,3 +27,11 @@ buttons.forEach((b, i) => { b.onclick = () => { playing = true; go(i); }; });
 pause.onclick = () => { playing = !playing; sync(); };
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }).observe(phone);
 document.addEventListener("visibilitychange", sync);
+
+// The code on the ad: one click copies it.
+const code = document.getElementById("code"), say = document.getElementById("code-say");
+code.onclick = async () => {
+  try { await navigator.clipboard.writeText("IAMCIROO"); say.textContent = "¡Copiado!"; } catch { say.textContent = "Cópialo tú"; }
+  clearTimeout(code.t);
+  code.t = setTimeout(() => { say.textContent = "Copiar"; }, 2000);
+};

@@ -1,10 +1,10 @@
 // Hace el video entero en este navegador: voz, revisión de las escenas, dibujo, sonido y archivo MP4.
-import { $imp, $fs, $fmt, aPy, aJs } from './base.js?v=dfc76efa97';
-import './plan.js?v=dfc76efa97';
-import { Motor, subtitulo, marca } from './motor.js?v=dfc76efa97';
-import { armarMP4 } from './mp4.js?v=dfc76efa97';
-import { traer, SinSkin } from './piel.js?v=dfc76efa97';
-import { SR, prepararVoz, mezclar, cual } from './sonido.js?v=dfc76efa97';
+import { $imp, $fs, $fmt, aPy, aJs } from './base.js?v=c9253ac70b';
+import './plan.js?v=c9253ac70b';
+import { Motor, subtitulo, marca } from './motor.js?v=c9253ac70b';
+import { armarMP4 } from './mp4.js?v=c9253ac70b';
+import { traer, SinSkin } from './piel.js?v=c9253ac70b';
+import { SR, prepararVoz, mezclar, cual } from './sonido.js?v=c9253ac70b';
 
 const DATOS = new URL('./datos/', import.meta.url).href;
 export class Falla extends Error { }                          // el mensaje es para el visitante

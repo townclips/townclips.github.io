@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#bfe5fa">
 <link rel="icon" type="image/webp" href="/static/cast/red.webp">
 <link rel="preload" href="/static/fonts/Fredoka-var.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/static/style.css?v=dfc76efa97">
-<script type="module" src="/static/home.js?v=dfc76efa97"></script>
+<link rel="stylesheet" href="/static/style.css?v=c9253ac70b">
+<script type="module" src="/static/home.js?v=c9253ac70b"></script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -71,6 +71,11 @@
         <p>Con voz, subtítulos y animación. Dura de 15 segundos a minuto y medio.</p>
       </li>
     </ol>
+    <!-- Tutorial: put the video's address in href and take away "hidden" (the same in crear.html) -->
+    <a class="tutorial" href="https://www.youtube.com/@iamciroo" target="_blank" rel="noopener noreferrer" hidden>
+      <img src="/static/clips/tutorial.webp" alt="" width="1280" height="720" loading="lazy">
+      <span><strong>Mira cómo se hace, paso a paso</strong> Ver el tutorial en YouTube</span>
+    </a>
   </section>
 
   <section class="town">
@@ -116,6 +121,20 @@
       </div>
     </div>
   </section>
+
+  <aside class="promo" aria-label="Publicidad">
+    <div class="promo-in">
+      <div>
+        <p class="ad">Publicidad</p>
+        <h2>Compra Robux en Bonoxs con mi código</h2>
+        <p>Si eres menor de edad, pídele permiso a un adulto antes de comprar.</p>
+      </div>
+      <div class="promo-do">
+        <button type="button" class="code" id="code" aria-label="Copiar el código IAMCIROO"><b>IAMCIROO</b> <span id="code-say" aria-live="polite">Copiar</span></button>
+        <a class="btn big" href="https://bonoxs.com" target="_blank" rel="sponsored noopener noreferrer">Ir a Bonoxs</a>
+      </div>
+    </div>
+  </aside>
 
   <section class="band ask" id="preguntas">
     <h2>Antes de empezar</h2>

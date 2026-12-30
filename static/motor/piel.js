@@ -1,6 +1,6 @@
 // Arma la skin de Roblox de un visitante en su propio navegador: ropa, cara y accesorios sobre el cuerpo clásico.
 // Hace lo mismo que build_avatar.py, rbx/composite.py y rbx/headface.py. El relevo solo trae los archivos.
-import { modelo, malla, numero, por, giros } from './roblox.js?v=dfc76efa97';
+import { modelo, malla, numero, por, giros } from './roblox.js?v=c9253ac70b';
 
 export class SinSkin extends Error { }                        // el mensaje es para el visitante
 const CALMA = ['neutral', 'happy', 'smug', 'sus'], IDENT = [1, 0, 0, 0, 1, 0, 0, 0, 1], RECTO = [0, 1, 2];

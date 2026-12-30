@@ -1,7 +1,7 @@
 // The page. The AI is called from here with the visitor's own key, and the video is made here too (motor/estudio.js).
-import Anthropic from "/static/vendor/anthropic.js?v=aa4d5a52ae";
-import * as other from "/static/other_ai.js?v=aa4d5a52ae";
-import * as estudio from "/static/motor/estudio.js?v=aa4d5a52ae";
+import Anthropic from "/static/vendor/anthropic.js?v=3461a43450";
+import * as other from "/static/other_ai.js?v=3461a43450";
+import * as estudio from "/static/motor/estudio.js?v=3461a43450";
 
 const $ = (id) => document.getElementById(id);
 const PRICE = { // dollars per million tokens: input, output, cache read, cache write
@@ -498,8 +498,7 @@ function countPeople() {
 const skinsUsed = () => Object.fromEntries(people.filter((p) => p.pick === p.role).map((p) => [p.role, p.skin.piel]));
 
 $("add-friend").onclick = () => addFriend();
-$("idea-form").addEventListener("change", saveSetup);
-$("script-form").addEventListener("change", saveSetup);
+for (const what of ["input", "change"]) for (const form of ["idea-form", "script-form"]) $(form).addEventListener(what, saveSetup); // "input" too: closing right after typing loses nothing
 
 // ---------------------------------------------------------------- 1. the idea -> a script
 
@@ -709,10 +708,10 @@ $("upgrade").onclick = async () => {
 
 async function begin() {
   try {
-    providers = await (await fetch("/static/providers.json?v=aa4d5a52ae")).json();
+    providers = await (await fetch("/static/providers.json?v=3461a43450")).json();
     $("provider").replaceChildren(...providers.map((p) => new Option(p.name, p.id)));
     showKeyState();
-    config = await (await fetch("/static/motor/ajustes.json?v=aa4d5a52ae")).json();
+    config = await (await fetch("/static/motor/ajustes.json?v=3461a43450")).json();
     home = location.hostname === "localhost" ? "" : config.relevo; // on the owner's computer, web/server.py does that work
   } catch (e) {
     return say("error", explain(e));

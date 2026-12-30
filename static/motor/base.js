@@ -1,5 +1,5 @@
 // Lo que Python hace distinto a JavaScript, para plan.js (hecho por taller/traducir.py).
-import { Azar, redondo } from './azar.js?v=aa4d5a52ae';
+import { Azar, redondo } from './azar.js?v=3461a43450';
 const A = Array.isArray;
 
 // ---- errores

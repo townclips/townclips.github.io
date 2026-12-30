@@ -1,6 +1,6 @@
 // Dibuja las escenas de TownClips en el navegador (WebGL2, sin librerias).
 // Lee los mismos movimientos que usa Blender (bake) y los lugares, objetos y personajes de taller/empaquetar.py.
-import { Azar, redondo } from './azar.js?v=aa4d5a52ae';
+import { Azar, redondo } from './azar.js?v=3461a43450';
 
 const COMUN = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;

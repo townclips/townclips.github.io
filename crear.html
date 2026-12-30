@@ -2,14 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://*.trycloudflare.com; media-src 'self' https://*.trycloudflare.com; connect-src 'self' https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://api.x.ai https://api.deepseek.com https://openrouter.ai https://api.groq.com https://api.mistral.ai https://dashscope-intl.aliyuncs.com https://api.moonshot.ai https://api.minimax.io https://api.cohere.ai https://router.huggingface.co https://api.together.xyz https://api.fireworks.ai https://api.cerebras.ai https://api.deepinfra.com https://api.novita.ai https://api.hyperbolic.xyz https://api.studio.nebius.com https://llm.chutes.ai https://ai-gateway.vercel.sh https://*.trycloudflare.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: ; media-src 'self' blob:; connect-src 'self' https://api.elevenlabs.io https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://api.x.ai https://api.deepseek.com https://openrouter.ai https://api.groq.com https://api.mistral.ai https://dashscope-intl.aliyuncs.com https://api.moonshot.ai https://api.minimax.io https://api.cohere.ai https://router.huggingface.co https://api.together.xyz https://api.fireworks.ai https://api.cerebras.ai https://api.deepinfra.com https://api.novita.ai https://api.hyperbolic.xyz https://api.studio.nebius.com https://llm.chutes.ai https://ai-gateway.vercel.sh ; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Crear video | TownClips</title>
 <meta name="description" content="Escribe una regla loca y crea un video vertical con personajes de bloques. Usas tu propia clave de IA.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/webp" href="/static/cast/red.webp">
-<link rel="stylesheet" href="/static/style.css?v=36a67d2e8a">
-<script type="module" src="/static/app.js?v=36a67d2e8a"></script>
+<link rel="stylesheet" href="/static/style.css?v=3fb85051d9">
+<script type="module" src="/static/app.js?v=3fb85051d9"></script>
 </head>
 <body class="make">
 <header class="top">
@@ -79,7 +79,9 @@
       </fieldset>
 
       <label for="voice">Voz</label>
-      <select id="voice"></select>
+      <select id="voice" hidden></select>
+      <button type="button" class="btn quiet" id="open-voice">Conectar ElevenLabs</button>
+      <p class="hint" id="voice-help">La voz la hace ElevenLabs con tu cuenta. El plan gratis alcanza para unos 10 minutos de voz al mes.</p>
 
       <div class="actions">
         <button type="submit" class="btn big">Escribir con mi regla</button>
@@ -122,12 +124,13 @@
 
     <div id="done" class="view" hidden>
       <h2 id="done-title"></h2>
-      <p>Tu video está listo. Se guarda aquí <span id="keep"></span>, así que descárgalo.</p>
+      <p>Tu video está listo. <span id="keep"></span></p>
       <div class="actions">
         <a class="btn big" id="download" href="#">Descargar el video</a>
         <button type="button" class="link" id="upgrade">Hacerlo en calidad completa</button>
         <button type="button" class="link" id="again">Crear otro</button>
       </div>
+      <p class="hint" id="credit" hidden>¿Usas el plan gratis de ElevenLabs? Pon “elevenlabs.io” en el título al publicar. Ese plan no permite ganar dinero con el video.</p>
       <p class="thanks">¿Te gustó? TownClips no cobra: <a href="https://www.youtube.com/@iamciroo?sub_confirmation=1" target="_blank" rel="noopener noreferrer">sigue a IAM CIROO en YouTube</a>.</p>
     </div>
 
@@ -162,12 +165,33 @@
       <select id="model"></select>
       <p class="hint" id="model-hint">Los modelos grandes hacen mejores escenas. Los pequeños pueden fallar.</p>
     </div>
-    <p class="hint">La clave se queda en esta pestaña y va directo a <span id="key-goes"></span>. Nuestro servidor nunca la recibe. Al cerrar la pestaña se borra.</p>
+    <p class="hint">La clave se queda en esta pestaña y va directo a <span id="key-goes"></span>. TownClips nunca la recibe. Al cerrar la pestaña se borra.</p>
     <p class="error" id="key-error" role="alert" hidden></p>
     <div class="actions">
       <button type="submit" class="btn big" id="key-save">Guardar</button>
       <button type="button" class="link" id="key-forget">Borrar mi clave</button>
       <button type="button" class="link" id="key-close">Cerrar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="voice-dialog" aria-labelledby="voice-title">
+  <form method="dialog" id="voice-form">
+    <h2 id="voice-title">Conectar ElevenLabs</h2>
+    <p>ElevenLabs hace la voz que cuenta tu historia. Se usan los créditos de tu cuenta.</p>
+    <ol>
+      <li>Entra en <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener noreferrer">elevenlabs.io</a> y crea una clave. La cuenta puede ser gratis.</li>
+      <li>Actívale los permisos “Text to Speech” y “Voices” (leer).</li>
+      <li>Pega la clave aquí.</li>
+    </ol>
+    <label for="voice-key">Clave de ElevenLabs</label>
+    <input id="voice-key" type="password" autocomplete="off" spellcheck="false" placeholder="Pégala aquí">
+    <p class="hint">La clave se queda en esta pestaña y va directo a ElevenLabs. TownClips nunca la recibe. Al cerrar la pestaña se borra.</p>
+    <p class="error" id="voice-error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="submit" class="btn big" id="voice-save">Conectar</button>
+      <button type="button" class="link" id="voice-forget">Borrar mi clave</button>
+      <button type="button" class="link" id="voice-close">Cerrar</button>
     </div>
   </form>
 </dialog>

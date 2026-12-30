@@ -206,6 +206,8 @@ fieldset { border: 0; padding: 0; margin: 0 0 1.5rem; min-width: 0; }
 
 .hint, .spent { color: var(--soft); font-size: .98rem; margin-bottom: 1rem; }
 label + .hint { margin: -.2rem 0 .6rem; }
+#open-voice + .hint { margin-top: .6rem; }
+#voice:not([hidden]) { margin-bottom: .75rem; }
 .hint.bad { color: var(--red-dark); font-weight: 600; }
 .spent { margin: 1rem 0 0; }
 .error { color: #8f1c17; font-weight: 500; background: #fdecea; border: 1px solid #eab1ad; border-radius: .9rem; padding: .85rem 1rem; margin-bottom: 1rem; }
